@@ -603,7 +603,7 @@ if __name__ == "__main__":
                             "button": {"title": T[lang][c], "url": u(lang), "target": ""},
                             "background": MEDIA[bg]["id"], "person": MEDIA[pp]["id"]}
                            for a, b, c, u, bg, pp in [
-                               ("home_title", "home_body", "learn_more", lambda l: "#about", "hero-home-bg", "hero-home-people"),
+                               ("home_title", "home_body", "learn_more", lambda l: "#stats", "hero-home-bg", "hero-home-people"),
                                ("about_title", "about_body", "learn_more", lambda l: url(l, "about", "#stats"), "hero-about-bg", "hero-about-person"),
                                ("prod_title", "prod_body", "prod_btn", lambda l: url(l, "products"), "hero-products-bg", "hero-products-person")]]
                     for lang in ("en", "id")},
