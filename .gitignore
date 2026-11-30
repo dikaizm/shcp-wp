@@ -3,6 +3,7 @@ vendor-src/
 /assets/figma/
 # Client material and generated files stay out of the public repo
 /design/
+/docs/
 /assets/
 elementor/build/
 elementor/media.json

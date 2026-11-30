@@ -317,6 +317,10 @@ add_shortcode( 'shcp_hero_slider', function () {
 // Section reveal (fade in + small move up): the class is set before first paint so sections
 // never flash visible-then-hidden. If site.js doesn't confirm within 4s, everything is shown.
 add_action( 'wp_head', function () {
+	// Motion switched off for now; flip to true to bring the reveal back.
+	if ( ! apply_filters( 'shcp_reveal_enabled', false ) ) {
+		return;
+	}
 	// Not inside the Elementor editor preview: new sections must stay visible while editing.
 	if ( isset( $_GET['elementor-preview'] ) || ( class_exists( '\\Elementor\\Plugin' ) && \Elementor\Plugin::$instance->preview->is_preview_mode() ) ) {
 		return;
