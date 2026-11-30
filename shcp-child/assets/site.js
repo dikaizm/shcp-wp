@@ -115,3 +115,26 @@ document.querySelectorAll('.shcp-slider').forEach(function (slider) {
 	}
 	root.classList.add('shcp-ready');
 })();
+
+// Applications: UPR / Alkyd groups collapse on the bar; links/hash to a group open it first.
+(function () {
+	function toggle(group, open) {
+		var bar = group.querySelector('.shcp-group-bar');
+		group.classList.toggle('is-collapsed', !open);
+		if (bar) bar.setAttribute('aria-expanded', open ? 'true' : 'false');
+	}
+	document.querySelectorAll('.shcp-group').forEach(function (g) {
+		var bar = g.querySelector('.shcp-group-bar');
+		if (!bar) return;
+		bar.addEventListener('click', function () { toggle(g, g.classList.contains('is-collapsed')); });
+		bar.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(g, g.classList.contains('is-collapsed')); }
+		});
+	});
+	function openHash() {
+		var g = location.hash && document.querySelector('.shcp-group' + location.hash);
+		if (g) { toggle(g, true); g.scrollIntoView(); }
+	}
+	openHash();
+	window.addEventListener('hashchange', openHash);
+})();

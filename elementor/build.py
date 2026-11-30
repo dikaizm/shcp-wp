@@ -276,7 +276,7 @@ def stats(lang):
                  width_tablet=px(22, "%"), width_mobile=px(160), **pm(16, 8), **gm(16))
              for i, (n, l) in zip(icons, T[lang]["stats"])]
     return con(con(*cards, direction="row", boxed=True, wrap="mobile", justify="center", gap=40, mobile_dir="row", **gm(16)),
-               full=True, pad=(80, 16), bg=solid(NAVY), **pm(80, 15))
+               full=True, pad=(80, 16), bg=solid(NAVY), _element_id="stats", **pm(80, 15))
 
 
 def cta_band(lang, body=None, label=None):
@@ -425,14 +425,14 @@ def applications_page(lang):
     t = T[lang]
 
     def group(slug, label):
-        bar = html(f'<div class="shcp-group-bar"><span>{label}</span></div>')
+        bar = html(f'<div class="shcp-group-bar" role="button" tabindex="0" aria-expanded="{"true" if slug == "upr" else "false"}"><span>{label}</span></div>')
         grid = widget("loop-grid", _skin="post", template_id="{{doc:app-card}}", columns="4", columns_tablet="3",
                       columns_mobile="2", posts_per_page=40, column_gap=px(40), row_gap=px(40),
                       column_gap_mobile=px(8), row_gap_mobile=px(8),
                       post_query_post_type="application", post_query_include=["terms"],
                       post_query_include_term_ids=["{{term:%s%s}}" % (slug, "" if lang == "en" else "-id")],
                       post_query_orderby="menu_order", post_query_order="asc")
-        return con(bar, grid, gap=40, _element_id=slug, **gm(40))
+        return con(bar, grid, gap=40, _element_id=slug, classes="shcp-group" + ("" if slug == "upr" else " is-collapsed"), **gm(40))
 
     return [
         hero(lang, "hero-applications-bg", "hero-applications-person", t["apps_title"], t["apps_body"], t["apps_btn"],
@@ -507,7 +507,7 @@ def about_page(lang):
             direction="row", gap=40, justify="center", mobile_dir="column", flex_direction_tablet="row", **gm(24)),
         boxed=True, gap=64, pad=(120, 16), **pm(40, 24, 80, 24), **gm(40))
     return [
-        hero(lang, "hero-about-bg", "hero-about-person", t["about_title"], t["about_body"], t["learn_more"], "#vision", m_height=824),
+        hero(lang, "hero-about-bg", "hero-about-person", t["about_title"], t["about_body"], t["learn_more"], "#stats", m_height=824),
         stats(lang), vision, motto, strengths, policy, niser, milestone,
         con(plants, certs, full=True, bg=solid(WHITE), classes="shcp-plants-wrap"),
         cta_band(lang, t["cta_about_body"], t["cta_about_btn"]),
@@ -604,7 +604,7 @@ if __name__ == "__main__":
                             "background": MEDIA[bg]["id"], "person": MEDIA[pp]["id"]}
                            for a, b, c, u, bg, pp in [
                                ("home_title", "home_body", "learn_more", lambda l: "#about", "hero-home-bg", "hero-home-people"),
-                               ("about_title", "about_body", "learn_more", lambda l: url(l, "about"), "hero-about-bg", "hero-about-person"),
+                               ("about_title", "about_body", "learn_more", lambda l: url(l, "about", "#stats"), "hero-about-bg", "hero-about-person"),
                                ("prod_title", "prod_body", "prod_btn", lambda l: url(l, "products"), "hero-products-bg", "hero-products-person")]]
                     for lang in ("en", "id")},
             "pages": {lang: [url(lang, k) for k in ("about", "products", "applications", "contact")] for lang in ("en", "id")}}
