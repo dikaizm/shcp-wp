@@ -151,6 +151,7 @@ add_action( 'acf/include_fields', function () {
 
 // Tab "Table" dropdown lists TablePress tables.
 add_filter( 'acf/load_field/key=field_shcp_tab_table', function ( $field ) {
+	$field['instructions'] = '<a href="' . esc_url( shcp_tp_url( '&action=add' ) ) . '" target="_blank">Add new table &#8599;</a> &middot; <a href="' . esc_url( shcp_tp_url( '&action=import' ) ) . '" target="_blank">Import table &#8599;</a>';
 	if ( class_exists( 'TablePress' ) ) {
 		foreach ( TablePress::$model_table->load_all( false ) as $id ) {
 			$table                    = TablePress::$model_table->load( $id, false, false );
@@ -160,7 +161,7 @@ add_filter( 'acf/load_field/key=field_shcp_tab_table', function ( $field ) {
 	return $field;
 } );
 
-// Links under each tab's Table dropdown: edit the chosen table (follows the dropdown live), add or import one.
+// Per tab: "Edit this table" link under the dropdown, following the selection live. Add/import links sit in the column header (load_field above).
 // Injected by script because ACF hides per-row help text in table-layout repeaters.
 function shcp_tp_url( $args ) {
 	return admin_url( 'admin.php?page=tablepress' . $args );
@@ -180,9 +181,7 @@ add_action( 'acf/input/admin_footer', function () {
 				var f = $(this);
 				if (!f.find('.shcp-tp-links').length) {
 					f.find('.acf-input').append('<div class="shcp-tp-links" style="margin-top:6px;font-size:12px;line-height:1.6">'
-						+ '<a class="shcp-tp-edit" target="_blank">Edit this table &#8599;</a> '
-						+ '<a target="_blank" href="' + url + 'add">Add new table &#8599;</a> '
-						+ '<a target="_blank" href="' + url + 'import">Import table &#8599;</a></div>');
+						+ '<a class="shcp-tp-edit" target="_blank">Edit this table &#8599;</a></div>');
 				}
 				sync(f);
 			});
