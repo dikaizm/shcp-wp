@@ -166,7 +166,12 @@ add_action( 'acf/include_fields', function () {
 
 // Tab "Table" dropdown lists TablePress tables.
 add_filter( 'acf/load_field/key=field_shcp_tab_table', function ( $field ) {
-	$field['instructions'] = '<a href="' . esc_url( shcp_tp_url( '&action=add' ) ) . '" target="_blank">Add new table &#8599;</a> &middot; <a href="' . esc_url( shcp_tp_url( '&action=import' ) ) . '" target="_blank">Import table &#8599;</a>';
+	$field['instructions'] = '<a href="' . esc_url( shcp_tp_url( '&action=add' ) ) . '" target="_blank">Add new table &#8599;</a> &middot; <a href="' . esc_url( shcp_tp_url( '&action=import' ) ) . '" target="_blank">Import table &#8599;</a>'
+		. '<br>Templates: ' . implode( ' &middot; ', array_map(
+			fn( $label, $file ) => sprintf( '<a href="%s" download>%s</a>', esc_url( get_stylesheet_directory_uri() . '/assets/table-templates/' . $file ), $label ),
+			array( 'CSV', 'Excel', 'Merged header' ),
+			array( 'table-template.csv', 'table-template.xlsx', 'table-template-merged-header.csv' )
+		) );
 	if ( class_exists( 'TablePress' ) ) {
 		foreach ( TablePress::$model_table->load_all( false ) as $id ) {
 			$table                    = TablePress::$model_table->load( $id, false, false );
