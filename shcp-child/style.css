@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.0.6
+Version: 2.0.7
 Text Domain: shcp
 */
 
@@ -208,7 +208,7 @@ html { scroll-padding-top: 120px; }
 .shcp-form-card :is(input[type="text"], input[type="email"], input[type="tel"], textarea) {
 	width: 100%; border: 0; border-bottom: 1px solid var(--shcp-blue); border-radius: 0; background: transparent; padding: 0 0 16px; color: var(--shcp-navy); font: 500 20px/30px Poppins, sans-serif; letter-spacing: .5px;
 }
-.shcp-form-card ::placeholder { color: var(--shcp-navy); opacity: 1; }
+.shcp-form-card ::placeholder { color: var(--shcp-navy); opacity: .25; }
 .shcp-form-card textarea { height: 150px; resize: vertical; }
 .shcp-form-card .wpcf7-form :is(input, textarea):is(:focus, :focus-visible) { outline: none; box-shadow: none; border-bottom-color: var(--shcp-green); }
 .shcp-form-inquiry { border: 0; padding: 0; margin: 0 0 40px; }
