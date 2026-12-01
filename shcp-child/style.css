@@ -302,12 +302,15 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-header.is-open .shcp-burger span:nth-child(3) { transform: translateY(-9.8px) rotate(-45deg); }
 
 	/* Menu panel: lang switch top-left, 80 to links, links 16/24 gap 40 */
-	.shcp-header .shcp-nav { display: none !important; }
-	.shcp-header.is-open .shcp-nav {
+	/* Slides in from the right; visibility keeps the closed panel out of tab order. */
+	.shcp-header .shcp-nav {
 		display: flex !important; position: fixed; inset: 0; z-index: 10000; background: #f9f9f9; margin: 0;
 		flex-direction: column !important; align-items: flex-start !important; gap: 0 !important;
 		padding: 20px 32px; overflow-y: auto;
+		transform: translateX(100%); visibility: hidden; transition: transform .3s ease, visibility 0s linear .3s;
 	}
+	.shcp-header.is-open .shcp-nav { transform: none; visibility: visible; transition: transform .3s ease, visibility 0s; }
+	@media (prefers-reduced-motion: reduce) { .shcp-header .shcp-nav, .shcp-header.is-open .shcp-nav { transition: none; } }
 	.shcp-header.is-open .shcp-nav > .e-con-inner { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 0 !important; width: 100%; max-width: none; margin: 0; padding: 0; }
 	.shcp-header.is-open .shcp-nav .elementor-widget:last-child { order: -1; min-height: 36px; display: flex; align-items: center; margin-bottom: 80px; }
 	.shcp-header .shcp-menu ul { flex-direction: column; align-items: flex-start; gap: 40px; }
@@ -323,6 +326,7 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 
 /* ---------- Mobile (Figma "Mobile" section 8606:2869) ---------- */
 .shcp-menu .shcp-menu-home { display: none; }
+@media (max-width: 1024px) { .shcp-menu .shcp-menu-home { display: block; } }
 
 @media (max-width: 767px) {
 	/* Type roles (Figma mobile text styles), set on widgets by build.py */
@@ -456,3 +460,41 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-footer-logos .elementor-widget-image:nth-child(2) img { width: 105px !important; }
 	.shcp-footer-logos .elementor-widget-image:nth-child(3) img { width: 110px !important; }
 }
+
+/* Stats: "80k MT" on one line; if the card can't hold it, "MT" moves to the label ("80k" / "MT Production Capacity per Year"). */
+.e-con.shcp-stat { container-type: inline-size; }
+.shcp-stat .elementor-heading-title { white-space: nowrap; }
+.shcp-stat-mt2 { display: none; }
+@media (min-width: 1025px) { .e-con.shcp-stat { padding-left: 28px !important; padding-right: 28px !important; } }
+@container (max-width: 210px) {
+	.shcp-stat-mt { display: none; }
+	.shcp-stat-mt2 { display: inline; }
+}
+
+/* Application cards: the title slot grows to the longest title in the row, so images line up in every column count. */
+.shcp-app-card .elementor-widget-heading { width: 100%; }
+.shcp-app-card .elementor-widget-heading { flex-grow: 1; }
+
+/* About strengths: two-line title slot + text grows, so the four photos line up and cards share one height. */
+.e-con.shcp-strength { align-self: stretch; }
+.shcp-strength > .e-con:first-child { flex-grow: 1; }
+.shcp-strength h3.elementor-heading-title { min-height: 64px; }
+@media (max-width: 767px) { .shcp-strength h3.elementor-heading-title { min-height: 52px; } }
+
+/* Stats: tablet 2 columns, mobile 2 columns on 24px side margin. */
+@media (max-width: 1024px) {
+	.shcp-stats-row, .shcp-stats-row > .e-con-inner { flex-wrap: wrap !important; flex-direction: row !important; justify-content: center; }
+	.e-con.shcp-stat { width: calc(50% - 20px) !important; }
+}
+@media (max-width: 767px) {
+	.e-con.shcp-stat { width: calc(50% - 8px) !important; }
+}
+
+/* About motto: shown on all sizes; 28/36 on mobile. */
+@media (max-width: 1024px) { .shcp-motto { font-size: 40px; line-height: 48px; } }
+@media (max-width: 767px) { .shcp-motto { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: 0; } }
+
+/* About vision photo: Figma mirrors it horizontally (wrapper -scale-y + rotate 180); the file is the unmirrored original. */
+.shcp-vision-img img { transform: scaleX(-1); }
+.elementor-loop-container > .e-loop-item { display: flex; }
+.e-loop-item > .e-con.shcp-app-card { flex: 1 1 auto; }

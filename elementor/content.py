@@ -8,7 +8,7 @@ T = {
         # shared
         "menu": ["About Us", "Our Products", "Applications", "Contact Us"],
         "stats": [("5+", "Decades for<br>Delivering Quality"), ("50+", "Countries Served<br>Worldwide"),
-                  ("3", "Plants in Singapore<br>&amp; Indonesia"), ("80k MT", "Production Capacity<br>per Year")],
+                  ("3", "Plants in Singapore &amp; Indonesia"), ("80k MT", "Production Capacity per Year")],
         "cta_title": "Discuss Your Inquiries With Our Team",
         "cta_body": "Share your application and volume requirements. Our team will recommend suitable products and prepare a quotation.",
         "cta_btn": "Request Quotation",
@@ -117,7 +117,7 @@ T = {
     "id": {
         "menu": ["Tentang Kami", "Produk", "Aplikasi", "Hubungi Kami"],
         "stats": [("5+", "Dekade Dalam<br>Menghadirkan Mutu"), ("50+", "Negara Terlayani<br>di Seluruh Dunia"),
-                  ("3", "Pabrik di Singapura<br>&amp; Indonesia"), ("80k MT", "Kapasitas Produksi<br>per Tahun")],
+                  ("3", "Pabrik di Singapura &amp; Indonesia"), ("80k MT", "Kapasitas Produksi per Tahun")],
         "cta_title": "Konsultasikan Kebutuhan Anda dengan Tim Kami",
         "cta_body": "Sampaikan jenis aplikasi dan kebutuhan volume Anda. Tim kami akan merekomendasikan produk yang tepat sekaligus menyiapkan penawaran harga.",
         "cta_btn": "Minta Penawaran Harga",

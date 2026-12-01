@@ -269,14 +269,19 @@ def hero(lang, bg_name, person, title, body, cta, cta_link, height=720, card_w=9
 
 def stats(lang):
     icons = ["icon-quality.svg", "icon-countries.svg", "icon-plants.svg", "icon-capacity.svg"]
-    cards = [con(icon_img(i), heading(n, 56, WHITE, "p", "center"), text(l, 20, WHITE, "center", m="m-body-r"),
+    # "80k MT" stays on one line; when the card is too narrow the MT unit drops into the label (see .shcp-stat-mt in style.css).
+    def unit(n, l):
+        if n.endswith(" MT"):
+            return n[:-3] + '<span class="shcp-stat-mt"> MT</span>', '<span class="shcp-stat-mt2">MT </span>' + l
+        return n, l
+    cards = [con(icon_img(i), heading(unit(n, l)[0], 56, WHITE, "p", "center"), text(unit(n, l)[1], 20, WHITE, "center", m="m-body-r"),
                  width=280, gap=16, pad=(32,), align="center", classes="shcp-stat",
                  bg=gradient("rgba(255,255,255,0.5)", "rgba(255,255,255,0.25)"),
                  border_border="solid", border_width=box(2), border_color=WHITE, border_radius=box(8),
                  width_tablet=px(22, "%"), width_mobile=px(160), **pm(16, 8), **gm(16))
              for i, (n, l) in zip(icons, T[lang]["stats"])]
-    return con(con(*cards, direction="row", boxed=True, wrap="mobile", justify="center", gap=40, mobile_dir="row", **gm(16)),
-               full=True, pad=(80, 16), bg=solid(NAVY), _element_id="stats", **pm(80, 15))
+    return con(con(*cards, direction="row", boxed=True, wrap="mobile", justify="center", gap=40, mobile_dir="row", classes="shcp-stats-row", **gm(16)),
+               full=True, pad=(80, 16), bg=solid(NAVY), _element_id="stats", **pm(80, 24))
 
 
 def cta_band(lang, body=None, label=None):
@@ -458,15 +463,16 @@ def about_page(lang):
         _element_id="vision", **pm(80, 24, 0, 24), **gm(80))
     motto = con(
         con(html(f'<p class="shcp-motto">{t["motto_1"]}<span>{t["motto_2"]}</span></p>'),
-            text(f"<p><strong>{t['motto_bold']}</strong><br>{t['motto_body']}</p>", 20, WHITE, "right"),
-            width=864, gap=40, align="flex-end"),
-        full=True, min_h=502, align="flex-end", justify="center", pad=(120, 112), bg=bg_image("about-motto-bg"),
-        classes="shcp-hide-mobile")
+            text(f"<p><strong>{t['motto_bold']}</strong><br>{t['motto_body']}</p>", 20, WHITE, "right", m="m-body"),
+            width=864, gap=40, align="flex-end", **gm(16)),
+        full=True, min_h=502, align="flex-end", justify="center", pad=(120, 112), padding_tablet=box(80, 40), bg=bg_image("about-motto-bg"),
+        **pm(120, 24))
     strengths = con(
         con(section_title(t["strengths_title"]), text(t["strengths_body"], 20, align="center"), width=864, gap=40, **gm(24)),
         con(*[con(con(heading(a, 21, tag_="h3", weight="600"), text(b, 18), gap=16, **gm(16)),
                   image(i, 8, width=100, height=240, m_height=200, cover=True),
-                  width=274, gap=16, pad=(16,), bg=gradient(WHITE, "rgba(255,255,255,0.5)"), border_radius=box(8), **gm(24))
+                  width=274, gap=16, pad=(16,), bg=gradient(WHITE, "rgba(255,255,255,0.5)"), border_radius=box(8),
+                  classes="shcp-strength", **gm(24))
               for (a, b), i in zip(t["strengths"], ["strength-integrated", "strength-manufacturing",
                                                     "strength-partnerships", "strength-support"])],
             direction="row", gap=40, justify="center", mobile_dir="row", classes="shcp-scroll-x", **gm(16)),
