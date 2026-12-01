@@ -122,7 +122,7 @@ add_action( 'acf/include_fields', function () {
 				'key'          => 'field_shcp_sections',
 				'name'         => 'spec_sections',
 				'label'        => 'Specification sections',
-				'instructions' => 'Tables are managed under TablePress (CSV/Excel import, add rows/columns). A section without heading renders its table directly; with a heading it becomes a collapsible block.',
+				'instructions' => 'Edit the table right in each tab (add/remove rows and columns, tick "Use table header" for the top row). A section without heading renders its table directly; with a heading it becomes a collapsible block.',
 				'type'         => 'repeater',
 				'layout'       => 'block',
 				'button_label' => 'Add section',
@@ -139,7 +139,8 @@ add_action( 'acf/include_fields', function () {
 						'button_label' => 'Add tab',
 						'sub_fields'   => array(
 							array( 'key' => 'field_shcp_tab_label', 'name' => 'label', 'label' => 'Tab label', 'type' => 'text' ),
-							array( 'key' => 'field_shcp_tab_table', 'name' => 'table', 'label' => 'Table', 'type' => 'select', 'allow_null' => 1, 'ui' => 1, 'choices' => array() ),
+							array( 'key' => 'field_shcp_tab_grid', 'name' => 'grid', 'label' => 'Table', 'type' => 'table', 'use_header' => 1, 'use_caption' => 0 ),
+							array( 'key' => 'field_shcp_tab_table', 'name' => 'table', 'label' => 'Legacy TablePress table', 'instructions' => 'Old tables only; used when Table above is empty.', 'type' => 'select', 'allow_null' => 1, 'ui' => 1, 'choices' => array() ),
 						),
 					),
 				),
@@ -196,6 +197,22 @@ add_shortcode( 'shcp_benefits', function () {
 	return $out ? '<div class="shcp-benefits">' . $out . '</div>' : '';
 } );
 
+// A tab's table: the inline grid if filled, else the legacy TablePress table.
+function shcp_tab_table( $tab ) {
+	$g = $tab['grid'] ?? null;
+	if ( $g && ! empty( $g['body'] ) ) {
+		$row = fn( $cells, $t ) => '<tr>' . implode( '', array_map( fn( $c ) => "<$t>" . wp_kses_post( $c['c'] ) . "</$t>", $cells ) ) . '</tr>';
+		return '<table class="tablepress">'
+			. ( ! empty( $g['header'] ) ? '<thead>' . $row( $g['header'], 'th' ) . '</thead>' : '' )
+			. '<tbody>' . implode( '', array_map( fn( $r ) => $row( $r, 'td' ), $g['body'] ) ) . '</tbody></table>';
+	}
+	return shcp_render_table( $tab['table'] ?? 0 );
+}
+
+function shcp_tab_has_table( $tab ) {
+	return ! empty( $tab['grid']['body'] ) || ! empty( $tab['table'] );
+}
+
 function shcp_render_table( $id ) {
 	return $id ? do_shortcode( '[table id=' . absint( $id ) . ' use_datatables=false /]' ) : '';
 }
@@ -208,11 +225,11 @@ add_shortcode( 'shcp_spec', function () {
 		$body = $section['text'] ? '<p class="shcp-spec-text">' . esc_html( $section['text'] ) . '</p>' : '';
 
 		if ( 1 === count( $tabs ) && '' === trim( (string) $tabs[0]['label'] ) ) {
-			$body .= '<div class="shcp-spec-panel">' . shcp_render_table( $tabs[0]['table'] ) . '</div>';
+			$body .= '<div class="shcp-spec-panel">' . shcp_tab_table( $tabs[0] ) . '</div>';
 		} elseif ( $tabs ) {
 			$current = null;
 			foreach ( $tabs as $i => $tab ) {
-				if ( null === $current && $tab['table'] ) {
+				if ( null === $current && shcp_tab_has_table( $tab ) ) {
 					$current = $i;
 				}
 			}
@@ -221,14 +238,14 @@ add_shortcode( 'shcp_spec', function () {
 				$body .= sprintf(
 					'<button type="button" role="tab" aria-selected="%s"%s>%s</button>',
 					$i === $current ? 'true' : 'false',
-					$tab['table'] ? '' : ' disabled',
+					shcp_tab_has_table( $tab ) ? '' : ' disabled',
 					esc_html( $tab['label'] )
 				);
 			}
 			$body .= '</div>';
 			foreach ( $tabs as $i => $tab ) {
-				if ( $tab['table'] ) {
-					$body .= sprintf( '<div class="shcp-spec-panel" role="tabpanel"%s>%s</div>', $i === $current ? '' : ' hidden', shcp_render_table( $tab['table'] ) );
+				if ( shcp_tab_has_table( $tab ) ) {
+					$body .= sprintf( '<div class="shcp-spec-panel" role="tabpanel"%s>%s</div>', $i === $current ? '' : ' hidden', shcp_tab_table( $tab ) );
 				} else {
 					$body .= '<div class="shcp-spec-panel" role="tabpanel" hidden></div>';
 				}
