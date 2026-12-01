@@ -269,12 +269,7 @@ def hero(lang, bg_name, person, title, body, cta, cta_link, height=720, card_w=9
 
 def stats(lang):
     icons = ["icon-quality.svg", "icon-countries.svg", "icon-plants.svg", "icon-capacity.svg"]
-    # "80k MT" stays on one line; when the card is too narrow the MT unit drops into the label (see .shcp-stat-mt in style.css).
-    def unit(n, l):
-        if n.endswith(" MT"):
-            return n[:-3] + '<span class="shcp-stat-mt"> MT</span>', '<span class="shcp-stat-mt2">MT </span>' + l
-        return n, l
-    cards = [con(icon_img(i), heading(unit(n, l)[0], 56, WHITE, "p", "center"), text(unit(n, l)[1], 20, WHITE, "center", m="m-body-r"),
+    cards = [con(icon_img(i), heading(n, 56, WHITE, "p", "center"), text(l, 20, WHITE, "center", m="m-body-r"),
                  width=280, gap=16, pad=(32,), align="center", classes="shcp-stat",
                  bg=gradient("rgba(255,255,255,0.5)", "rgba(255,255,255,0.25)"),
                  border_border="solid", border_width=box(2), border_color=WHITE, border_radius=box(8),

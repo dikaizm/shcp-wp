@@ -138,3 +138,19 @@ document.querySelectorAll('.shcp-slider').forEach(function (slider) {
 	openHash();
 	window.addEventListener('hashchange', openHash);
 })();
+
+/* Milestones scroll to the screen edge: --bleed = distance from the viewport edge to the content edge. */
+(function () {
+	var row = document.querySelector('.shcp-milestones');
+	if (!row) return;
+	function bleed() {
+		row.style.setProperty('--bleed', '0px');
+		row.style.setProperty('--bleed-r', '0px');
+		var r = row.parentElement.getBoundingClientRect();
+		row.style.setProperty('--bleed', r.left + 'px');
+		row.style.setProperty('--bleed-r', Math.max(0, document.documentElement.clientWidth - r.right) + 'px');
+	}
+	bleed();
+	window.addEventListener('resize', bleed);
+	window.addEventListener('load', bleed);
+})();

@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.0.3
+Version: 2.0.6
 Text Domain: shcp
 */
 
@@ -191,9 +191,9 @@ html { scroll-padding-top: 120px; }
 /* ---------- About ---------- */
 .shcp-motto { margin: 0; text-align: right; font: 700 48px/56px Poppins, sans-serif; letter-spacing: .5px; color: #fff; }
 .shcp-motto span { background: linear-gradient(180deg, #8fd3a5 0%, #fff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.shcp-milestones { position: relative; display: flex; gap: 80px; overflow-x: auto; padding-bottom: 8px; color: #fff; scrollbar-width: none; }
+.shcp-milestones { --bleed: 0px; --bleed-r: 0px; margin-left: calc(-1 * var(--bleed)); margin-right: calc(-1 * var(--bleed-r)); padding-left: var(--bleed); position: relative; display: flex; gap: 80px; overflow-x: auto; padding-bottom: 8px; color: #fff; scrollbar-width: none; }
 .shcp-milestones::-webkit-scrollbar { display: none; } /* client decision: no visible scrollbar (swipe / trackpad still scroll) */
-.shcp-milestones::before { content: ""; position: absolute; top: 18px; left: 33px; width: calc(400px * 5); height: 3px; background: #fff; }
+.shcp-milestones::before { content: ""; position: absolute; top: 18px; left: calc(33px + var(--bleed)) ; width: calc(400px * 5); height: 3px; background: #fff; }
 .shcp-milestones > div { flex: 0 0 320px; position: relative; }
 .shcp-milestones > div::before { content: ""; display: block; width: 40px; height: 40px; border-radius: 50%; background: #fff; margin-bottom: 40px; }
 .shcp-milestones h3 { color: #fff; font: 600 21px/32px Poppins, sans-serif; letter-spacing: .15px; margin: 0 0 16px; }
@@ -281,10 +281,18 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-slide__inner:has(.shcp-slide__person) { padding-bottom: 0; }
 	.e-con.shcp-stat { width: calc(25% - 30px) !important; }
 	/* Swipe rows (tablet + mobile): strengths 240, office photos 284 */
+	.shcp-scroll-x { gap: 24px !important; }
 	.shcp-scroll-x, .shcp-scroll-x > .e-con-inner { flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto !important; max-width: 100%; scroll-snap-type: x mandatory; justify-content: flex-start !important; scrollbar-width: none; }
 	.shcp-scroll-x > .elementor-element, .shcp-scroll-x > .e-con-inner > .elementor-element { flex: 0 0 240px !important; width: 240px !important; scroll-snap-align: start; }
 	.shcp-equal.shcp-scroll-x > .elementor-element, .shcp-equal.shcp-scroll-x > .e-con-inner > .elementor-element { flex-basis: 284px !important; width: 284px !important; }
 }
+/* Office photos keep the desktop ratio (~389x280) on tablet + mobile */
+@media (max-width: 1024px) { .shcp-equal img { height: auto !important; aspect-ratio: 389 / 280; } }
+/* Swipe rows bleed to the screen edge (no clipped cards at the section padding); first card still lines up with the content */
+@media (max-width: 1024px) {
+	.shcp-scroll-x { --sx: 40px; margin-left: calc(-1 * var(--sx)) !important; margin-right: calc(-1 * var(--sx)) !important; max-width: none !important; width: calc(100% + 2 * var(--sx)) !important; padding-left: var(--sx) !important; padding-right: var(--sx) !important; scroll-padding-left: var(--sx); box-sizing: border-box; }
+}
+@media (max-width: 767px) { .shcp-scroll-x { --sx: 24px; } }
 
 /* Burger menu from tablet down */
 @media (max-width: 1024px) {
@@ -351,12 +359,14 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	/* Mobile: cut-out is a fixed size (not screen-width based), in flow under the card, overlapping its bottom padding */
 	.shcp-hero, .shcp-hero-wrap, .shcp-slide, .shcp-slide__inner { min-height: 0 !important; }
 	.shcp-hero-wrap > .e-con-inner > .shcp-glass { width: 100% !important; }
+	.shcp-hero-front > .e-con-inner > .shcp-glass { width: 100% !important; } /* contact hero: full width like the other pages */
+	.e-con.shcp-form-card { width: 100% !important; max-width: 100%; } /* contact form: full width, same side margin as the hero card */
 	.shcp-hero-wrap .shcp-hero-person.shcp-attached { flex: none; position: relative; z-index: 3; width: 355px !important; max-width: none; align-self: center; margin: -80px 0 0 !important; }
 	/* all slides share the tallest one's height: the person is pinned to the bottom, overlapping the card only when it must */
 	.shcp-slide__inner { flex-direction: column; justify-content: space-between; }
 	.shcp-slide__card { flex: none; }
-	.shcp-hero-person--contact { width: 389px !important; max-width: none; align-self: center !important; }
-	.shcp-hero-person--contact img { height: 283px !important; }
+	.shcp-hero .elementor-widget.shcp-hero-person--contact { width: 115vw !important; max-width: none !important; margin: 0 0 0 14px !important; align-self: flex-start !important; }
+	.shcp-hero-person--contact img { height: auto !important; } /* natural ratio, 115% of the screen, shifted right: circle bleeds off the right edge */
 	.shcp-glass--top { z-index: 2; }
 
 	/* Hero carousel: same layout as the other heroes */
@@ -387,13 +397,18 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-solutions-img { overflow: hidden; }
 	.shcp-solutions-img img { width: 178% !important; max-width: none !important; height: 286px; margin-left: -15.73%; object-fit: cover; }
 
-	.shcp-equal img { height: 200px; }
+	/* Swipe rows on mobile (strengths 240, office photos 284) */
+	.shcp-scroll-x { flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto !important; max-width: 100%; scroll-snap-type: x mandatory; justify-content: flex-start !important; align-items: stretch; scrollbar-width: none; }
+	.shcp-scroll-x::-webkit-scrollbar { display: none; }
+	.shcp-scroll-x { gap: 16px !important; }
+	.shcp-scroll-x > .elementor-element { flex: 0 0 240px !important; width: 240px !important; scroll-snap-align: start; }
+	.shcp-equal.shcp-scroll-x > .elementor-element { flex-basis: 284px !important; width: 284px !important; }
 
 	/* About */
 	.shcp-vision-col { display: contents !important; }
 	.shcp-vision-img { order: 3 !important; }
-	.shcp-milestones { gap: 24px; padding-bottom: 0; }
-	.shcp-milestones::before { width: calc(264px * 5); top: 10.5px; left: 18px; }
+	.shcp-milestones { gap: 32px; padding-bottom: 0; }
+	.shcp-milestones::before { width: calc(272px * 5); top: 10.5px; left: calc(18px + var(--bleed)); }
 	.shcp-milestones > div { flex-basis: 240px; }
 	.shcp-milestones > div::before { width: 24px; height: 24px; margin-bottom: 24px; }
 	.shcp-milestones h3 { font-size: 18px; line-height: 26px; letter-spacing: .5px; font-weight: 500; margin-bottom: 16px; }
@@ -461,15 +476,7 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-footer-logos .elementor-widget-image:nth-child(3) img { width: 110px !important; }
 }
 
-/* Stats: "80k MT" on one line; if the card can't hold it, "MT" moves to the label ("80k" / "MT Production Capacity per Year"). */
-.e-con.shcp-stat { container-type: inline-size; }
-.shcp-stat .elementor-heading-title { white-space: nowrap; }
-.shcp-stat-mt2 { display: none; }
 @media (min-width: 1025px) { .e-con.shcp-stat { padding-left: 28px !important; padding-right: 28px !important; } }
-@container (max-width: 210px) {
-	.shcp-stat-mt { display: none; }
-	.shcp-stat-mt2 { display: inline; }
-}
 
 /* Application cards: the title slot grows to the longest title in the row, so images line up in every column count. */
 .shcp-app-card .elementor-widget-heading { width: 100%; }
@@ -479,6 +486,7 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 .e-con.shcp-strength { align-self: stretch; }
 .shcp-strength > .e-con:first-child { flex-grow: 1; }
 .shcp-strength h3.elementor-heading-title { min-height: 64px; }
+.shcp-strength img { height: auto !important; aspect-ratio: 1 / 1; } /* 1:1 photos at every width */
 @media (max-width: 767px) { .shcp-strength h3.elementor-heading-title { min-height: 52px; } }
 
 /* Stats: tablet 2 columns, mobile 2 columns on 24px side margin. */
@@ -498,3 +506,11 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 .shcp-vision-img img { transform: scaleX(-1); }
 .elementor-loop-container > .e-loop-item { display: flex; }
 .e-loop-item > .e-con.shcp-app-card { flex: 1 1 auto; }
+
+/* Home about, tablet + mobile: text then photo, photo full width, 40px under the button (as Figma mobile). */
+@media (max-width: 1024px) {
+	#about > .elementor-widget-image.shcp-flush { width: 100% !important; max-width: 100% !important; margin: 0 !important; }
+	#about > .elementor-widget-image.shcp-flush img { width: 100%; height: auto; }
+	#about { gap: 0 !important; }
+	#about > .e-con:not(.elementor-widget) { padding-bottom: 40px !important; }
+}
