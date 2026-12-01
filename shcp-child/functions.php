@@ -134,7 +134,7 @@ add_action( 'acf/include_fields', function () {
 						'key'          => 'field_shcp_section_tabs',
 						'name'         => 'tabs',
 						'label'        => 'Variant tabs',
-						'instructions' => 'One row per tab. A tab without a table shows greyed out. Use a single row with no label for an untabbed table.',
+						'instructions' => 'Assign a table to each tab using the dropdown. Click Edit to modify tables or Add New Table / Import Table to create or import CSV/Excel files. Tabs without a table appear greyed out. For a table without tabs, leave the tab name blank and use a single row.',
 						'type'         => 'repeater',
 						'layout'       => 'table',
 						'button_label' => 'Add tab',
