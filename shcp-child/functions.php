@@ -71,6 +71,14 @@ add_shortcode( 'shcp_menu', function ( $atts ) {
 	) );
 } );
 
+// Applications list opens in "Sort by Order" mode, the only mode where Simple Page Ordering allows dragging rows.
+add_action( 'load-edit.php', function () {
+	if ( 'application' === ( $_GET['post_type'] ?? '' ) && ! isset( $_GET['orderby'] ) && ! isset( $_GET['s'] ) && ! isset( $_GET['id'] ) ) {
+		wp_safe_redirect( add_query_arg( array( 'orderby' => 'menu_order title', 'order' => 'asc', 'id' => 'simple-page-ordering' ) ) );
+		exit;
+	}
+} );
+
 // Default sidebar order on the application edit screen (a user's own drag-and-drop order still wins).
 add_filter( 'get_user_option_meta-box-order_application', fn( $order ) => $order ?: array(
 	'side'     => 'submitdiv,product_linediv,postimagediv,ml_box,pageparentdiv',
