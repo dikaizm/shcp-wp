@@ -253,18 +253,38 @@ def bg_image(name):
 # ---------- shared sections ----------
 
 def hero(lang, bg_name, person, title, body, cta, cta_link, height=720, card_w=960, text_w=612,
-         person_x=700, person_w=658, m_height=None):
+         person_x=700, person_w=658, m_height=None, tag_="h1", icon="fas fa-chevron-down"):
     # Card and cut-out are siblings in one row: the person overlaps the card's right edge by Figma's amount
     # (ov) and stays attached to it at every width. Tablet/mobile stack it under the card (style.css).
     pr = 40 + card_w - 80 - text_w          # card right padding that keeps the text clear of the person
     ov = 98 + card_w - person_x             # overlap with the card at 1440
-    card = con(heading(title, 48, tag_="h1"), text(body), button(cta, cta_link, icon="fas fa-chevron-down", small=True),
+    card = con(heading(title, 48, tag_=tag_), text(body), button(cta, cta_link, icon=icon, small=True),
                width=card_w, gap=32, pad=(40, pr, 40, 40), classes=f"shcp-glass shcp-pr-{pr}",
                width_tablet=px(card_w), **pm(24, 24, 80, 24), **gm(24))
     people = image(person, _css_classes=f"shcp-hero-person shcp-attached shcp-hp-{person_w} shcp-ov-{ov}")
     wrap = con(card, people, direction="row", boxed=FRAME, pad=(0, 0, 0, 0), min_h=height, classes="shcp-hero-wrap",
                flex_direction_tablet="row", **pm(0))
     return con(wrap, full=True, min_h=height, bg=photo(bg_name), classes="shcp-hero shcp-fx", **pm(63, 15, 0, 15))
+
+
+def hero_carousel(lang, t):
+    # Native Elementor nested carousel: every slide is a normal container, edited visually in the editor
+    # (add/duplicate/delete a slide in the Slides list, then edit its widgets and images).
+    slides = [("home_title", "home_body", "learn_more", "#stats", "hero-home-bg", "hero-home-people"),
+              ("about_title", "about_body", "learn_more", url(lang, "about", "#stats"), "hero-about-bg", "hero-about-person"),
+              ("prod_title", "prod_body", "prod_btn", url(lang, "products"), "hero-products-bg", "hero-products-person")]
+    kids = []
+    for i, (a, b, c, link, bg, pp) in enumerate(slides):
+        k = hero(lang, bg, pp, t[a], t[b], t[c], link, tag_="h1" if i == 0 else "h2",
+                 icon="fas fa-chevron-down" if link.startswith("#") else "fas fa-chevron-right")
+        k["settings"]["_title"] = f"Slide {i + 1}"
+        kids.append(k)
+    w = widget("nested-carousel", carousel_name="Homepage hero",
+               carousel_items=[{"slide_title": f"Slide {i + 1}", "_id": uid()[:7]} for i in range(len(slides))],
+               slides_to_show="1", slides_to_scroll="1", autoplay="yes", autoplay_speed=6000, infinite="yes",
+               speed=600, equal_height="yes", arrows="no", pagination="bullets", _css_classes="shcp-hero-carousel")
+    w["elements"] = kids
+    return con(w, full=True, classes="shcp-hero-carousel-wrap")
 
 
 def stats(lang):
@@ -389,7 +409,7 @@ def home(lang):
         image("home-solutions", width=100, _css_classes="shcp-solutions-img"),
         full=True, gap=0, pad=(120, 0, 0, 0), bg=gradient(BLUE_FADE, WHITE, 180, 65, 100), **pm(80, 0, 0, 0), **gm(40))
     return [
-        con(shortcode("[shcp_hero_slider]"), full=True),
+        hero_carousel(lang, t),
         stats(lang), about,
         con(prods, full=True, bg=gradient(GREEN_FADE, WHITE, 180, 88, 100)),
         solutions, cta_band(lang),
@@ -599,15 +619,6 @@ if __name__ == "__main__":
             n += 1
     site = {"forms": forms(), "menus": {lang: T[lang]["menu"] for lang in ("en", "id")},
             "menu_home": {"en": "Homepage", "id": "Beranda"},
-    # First-run content for the Home "Hero slides" field; push skips it once slides exist.
-    "hero_slides": {lang: [{"title": T[lang][a], "text": T[lang][b],
-                            "button": {"title": T[lang][c], "url": u(lang), "target": ""},
-                            "background": MEDIA[bg]["id"], "person": MEDIA[pp]["id"]}
-                           for a, b, c, u, bg, pp in [
-                               ("home_title", "home_body", "learn_more", lambda l: "#stats", "hero-home-bg", "hero-home-people"),
-                               ("about_title", "about_body", "learn_more", lambda l: url(l, "about", "#stats"), "hero-about-bg", "hero-about-person"),
-                               ("prod_title", "prod_body", "prod_btn", lambda l: url(l, "products"), "hero-products-bg", "hero-products-person")]]
-                    for lang in ("en", "id")},
             "pages": {lang: [url(lang, k) for k in ("about", "products", "applications", "contact")] for lang in ("en", "id")}}
     (out / "site.json").write_text(json.dumps(site, ensure_ascii=False, indent=1))
     print(f"{n} documents -> {out}")

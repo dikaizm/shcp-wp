@@ -55,49 +55,6 @@ document.addEventListener('click', function (e) {
 	document.body.classList.toggle('shcp-menu-open', header.classList.contains('is-open'));
 });
 
-// Homepage hero carousel: fade every 6s, pause on hover/focus, dots and swipe.
-document.querySelectorAll('.shcp-slider').forEach(function (slider) {
-	var slides = slider.querySelectorAll('.shcp-slide');
-	var dots = slider.querySelectorAll('.shcp-slider__dots button');
-	var current = 0, timer, startX;
-	if (slides.length < 2) return;
-
-	function go(n) {
-		// the hero is as tall as the active slide: ease between heights instead of jumping
-		var from = slider.offsetHeight;
-		slider.style.height = from + 'px';
-		slides[current].classList.remove('is-active');
-		slides[current].setAttribute('aria-hidden', 'true');
-		dots[current].removeAttribute('aria-current');
-		current = (n + slides.length) % slides.length;
-		slides[current].classList.add('is-active');
-		slides[current].removeAttribute('aria-hidden');
-		dots[current].setAttribute('aria-current', 'true');
-		var to = slides[current].offsetHeight;
-		requestAnimationFrame(function () { slider.style.height = to + 'px'; });
-		setTimeout(function () { slider.style.height = ''; }, 600);
-	}
-	function stop() { clearInterval(timer); }
-	function play() {
-		stop();
-		if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			timer = setInterval(function () { go(current + 1); }, 6000);
-		}
-	}
-
-	dots.forEach(function (dot, n) { dot.addEventListener('click', function () { go(n); play(); }); });
-	slider.addEventListener('mouseenter', stop);
-	slider.addEventListener('mouseleave', play);
-	slider.addEventListener('focusin', stop);
-	slider.addEventListener('focusout', play);
-	slider.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
-	slider.addEventListener('touchend', function (e) {
-		var dx = e.changedTouches[0].clientX - startX;
-		if (Math.abs(dx) > 40) { go(current + (dx < 0 ? 1 : -1)); play(); }
-	});
-	play();
-});
-
 // Section reveal: add .is-in when a section scrolls into view (styles in style.css).
 (function () {
 	var root = document.documentElement;

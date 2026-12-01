@@ -159,14 +159,6 @@ foreach ( $site['menus'] as $lang => $labels ) {
 $opt['nav_menus'] = $nav;
 $opt->save();
 
-// Hero slides: seed only while empty so slides edited in WP admin survive later pushes.
-foreach ( $site['hero_slides'] as $lang => $slides ) {
-	if ( ! get_field( 'hero_slides', $groups['home'][ $lang ] ) ) {
-		update_field( 'field_shcp_hero_slides', $slides, $groups['home'][ $lang ] );
-		WP_CLI::log( "seeded hero slides ($lang)" );
-	}
-}
-
 // Footer fields: seed the built-in text only while a field is empty, so edits made in WP admin survive later pushes.
 $footer_keys = array(
 	'footer_email' => 'field_shcp_footer_email', 'footer_tel' => 'field_shcp_footer_tel', 'footer_fax' => 'field_shcp_footer_fax',
