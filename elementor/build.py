@@ -281,7 +281,7 @@ def hero_carousel(lang, t):
         kids.append(k)
     w = widget("nested-carousel", carousel_name="Homepage hero",
                carousel_items=[{"slide_title": f"Slide {i + 1}", "_id": uid()[:7]} for i in range(len(slides))],
-               slides_to_show="1", slides_to_scroll="1", autoplay="yes", autoplay_speed=6000, infinite="yes",
+               slides_to_show="1", slides_to_show_tablet="1", slides_to_show_mobile="1", slides_to_scroll="1", slides_to_scroll_tablet="1", slides_to_scroll_mobile="1", autoplay="yes", autoplay_speed=6000, infinite="yes",
                speed=600, equal_height="yes", arrows="no", pagination="bullets", _css_classes="shcp-hero-carousel")
     w["elements"] = kids
     return con(w, full=True, classes="shcp-hero-carousel-wrap")
