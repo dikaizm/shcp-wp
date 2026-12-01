@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.5
+Version: 2.1.6
 Text Domain: shcp
 */
 
@@ -362,7 +362,7 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 
 	/* Hero carousel: same layout as the other heroes */
 	.shcp-hero-carousel .shcp-hero-wrap, .shcp-hero-carousel .shcp-hero-wrap > .e-con-inner { flex: 1 1 auto; }
-	.shcp-hero-carousel .shcp-hero-wrap > .e-con-inner > .shcp-glass { margin-bottom: auto !important; }
+	.shcp-hero-carousel .shcp-hero-wrap > .e-con-inner > .shcp-glass { flex: 1 1 auto; }
 	.elementor-widget.shcp-hero-carousel .swiper-pagination { bottom: 24px !important; right: 24px !important; gap: 16px; }
 	.elementor-widget.shcp-hero-carousel .swiper-pagination-bullet { width: 12px !important; height: 12px !important; }
 
