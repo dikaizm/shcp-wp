@@ -229,7 +229,7 @@ add_action( 'admin_post_tablepress_import', function () {
 }, 1 );
 
 add_action( 'admin_footer', function () {
-	if ( 'tablepress' !== ( $_GET['page'] ?? '' ) || 'import' !== ( $_GET['action'] ?? '' ) ) {
+	if ( 'tablepress' !== ( $_GET['page'] ?? '' ) || ! in_array( $_GET['action'] ?? '', array( 'import', 'export' ), true ) ) {
 		return;
 	}
 	?>
@@ -241,6 +241,10 @@ add_action( 'admin_footer', function () {
 			['url', 'server', 'form-field'].forEach(function (v) {
 				var r = document.querySelector('input[name="import[source]"][value="' + v + '"]');
 				if (r) r.parentElement.parentElement.style.display = 'none';
+			});
+			document.querySelectorAll('.wrap p').forEach(function (e) {
+				var t = e.textContent.trim();
+				if (t.indexOf('To export, select') === 0) e.textContent = 'Select the tables to export, then choose the CSV delimiter. Files are exported as CSV (table data only, no table options). If you choose more than one table, the files are stored in a ZIP archive.';
 			});
 			document.querySelectorAll('p, span, div').forEach(function (e) {
 				if (e.children.length) return;
@@ -344,11 +348,14 @@ add_shortcode( 'shcp_spec', function () {
 // Our CF7 markup is laid out with CSS grid; auto <p>/<br> would break it.
 add_filter( 'wpcf7_autop_or_not', '__return_false' );
 
+// Pages are laid out in Elementor; the block editor only hides the custom fields in a drawer. Classic screen shows them under the title.
+add_filter( 'use_block_editor_for_post_type', fn( $use, $type ) => 'page' === $type ? false : $use, 10, 2 );
+
 // Homepage hero carousel: "Hero slides" repeater on the Home page (one per language via Polylang).
 add_action( 'acf/include_fields', function () {
 	acf_add_local_field_group( array(
 		'key'      => 'group_shcp_hero',
-		'title'    => 'Hero slides',
+		'title'    => 'Homepage hero slides',
 		'location' => array( array( array( 'param' => 'page_type', 'operator' => '==', 'value' => 'front_page' ) ) ),
 		'position' => 'acf_after_title',
 		'fields'   => array(
