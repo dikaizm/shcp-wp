@@ -105,17 +105,18 @@ add_action( 'acf/include_fields', function () {
 		'title'    => 'Application details',
 		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'application' ) ) ),
 		'fields'   => array(
-			array( 'key' => 'field_shcp_intro', 'name' => 'intro', 'label' => 'Hero intro', 'type' => 'textarea', 'rows' => 4 ),
+			array( 'key' => 'field_shcp_intro', 'name' => 'intro', 'label' => 'Hero intro', 'instructions' => 'Short paragraph shown under the page title in the top banner. About 2-3 sentences.', 'type' => 'textarea', 'rows' => 4 ),
 			array(
 				'key'          => 'field_shcp_benefits',
 				'name'         => 'benefits',
 				'label'        => 'Benefits',
+				'instructions' => 'Optional. Short highlights shown as a row of columns above the specification tables. One row per benefit; leave empty to hide the row. Best with 3-4.',
 				'type'         => 'repeater',
 				'layout'       => 'table',
 				'button_label' => 'Add benefit',
 				'sub_fields'   => array(
-					array( 'key' => 'field_shcp_benefit_title', 'name' => 'title', 'label' => 'Title', 'type' => 'text' ),
-					array( 'key' => 'field_shcp_benefit_text', 'name' => 'text', 'label' => 'Text', 'type' => 'textarea', 'rows' => 3 ),
+					array( 'key' => 'field_shcp_benefit_title', 'name' => 'title', 'label' => 'Title', 'instructions' => 'Bold heading of the benefit, a few words.', 'type' => 'text' ),
+					array( 'key' => 'field_shcp_benefit_text', 'name' => 'text', 'label' => 'Text', 'instructions' => 'One or two sentences under the title.', 'type' => 'textarea', 'rows' => 3 ),
 				),
 			),
 			array(
@@ -127,8 +128,8 @@ add_action( 'acf/include_fields', function () {
 				'layout'       => 'block',
 				'button_label' => 'Add section',
 				'sub_fields'   => array(
-					array( 'key' => 'field_shcp_section_heading', 'name' => 'heading', 'label' => 'Heading', 'type' => 'text' ),
-					array( 'key' => 'field_shcp_section_text', 'name' => 'text', 'label' => 'Description', 'type' => 'textarea', 'rows' => 2 ),
+					array( 'key' => 'field_shcp_section_heading', 'name' => 'heading', 'label' => 'Heading', 'instructions' => 'Title of a collapsible block. Leave empty to show the table directly with no block.', 'type' => 'text' ),
+					array( 'key' => 'field_shcp_section_text', 'name' => 'text', 'label' => 'Description', 'instructions' => 'Optional text shown above the tabs or table.', 'type' => 'textarea', 'rows' => 2 ),
 					array(
 						'key'          => 'field_shcp_section_tabs',
 						'name'         => 'tabs',
@@ -138,7 +139,7 @@ add_action( 'acf/include_fields', function () {
 						'layout'       => 'table',
 						'button_label' => 'Add tab',
 						'sub_fields'   => array(
-							array( 'key' => 'field_shcp_tab_label', 'name' => 'label', 'label' => 'Tab label', 'type' => 'text' ),
+							array( 'key' => 'field_shcp_tab_label', 'name' => 'label', 'label' => 'Tab label', 'instructions' => 'Name on the tab button, e.g. Long Oil Alkyd.', 'type' => 'text' ),
 							array( 'key' => 'field_shcp_tab_table', 'name' => 'table', 'label' => 'Table', 'type' => 'select', 'allow_null' => 1, 'ui' => 1, 'choices' => array() ),
 						),
 					),
@@ -278,8 +279,8 @@ add_action( 'acf/include_fields', function () {
 				'collapsed'    => 'field_shcp_slide_title',
 				'button_label' => 'Add slide',
 				'sub_fields'   => array(
-					array( 'key' => 'field_shcp_slide_title', 'name' => 'title', 'label' => 'Title', 'type' => 'text', 'required' => 1 ),
-					array( 'key' => 'field_shcp_slide_text', 'name' => 'text', 'label' => 'Text', 'type' => 'textarea', 'rows' => 3 ),
+					array( 'key' => 'field_shcp_slide_title', 'name' => 'title', 'label' => 'Title', 'instructions' => 'Large headline of the slide.', 'type' => 'text', 'required' => 1 ),
+					array( 'key' => 'field_shcp_slide_text', 'name' => 'text', 'label' => 'Text', 'instructions' => 'Supporting sentence under the headline.', 'type' => 'textarea', 'rows' => 3 ),
 					array( 'key' => 'field_shcp_slide_button', 'name' => 'button', 'label' => 'Button', 'type' => 'link', 'instructions' => 'Leave empty for no button. Links starting with # scroll down the page.' ),
 					array( 'key' => 'field_shcp_slide_bg', 'name' => 'background', 'label' => 'Background photo', 'type' => 'image', 'return_format' => 'id', 'required' => 1, 'wrapper' => array( 'width' => 50 ) ),
 					array( 'key' => 'field_shcp_slide_person', 'name' => 'person', 'label' => 'Person cut-out', 'type' => 'image', 'return_format' => 'id', 'wrapper' => array( 'width' => 50 ) ),
