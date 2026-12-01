@@ -160,17 +160,39 @@ add_filter( 'acf/load_field/key=field_shcp_tab_table', function ( $field ) {
 	return $field;
 } );
 
-// Shortcuts under each tab's Table dropdown: edit the chosen table, add or import another.
-add_filter( 'acf/prepare_field/key=field_shcp_tab_table', function ( $field ) {
-	$tp   = fn( $args ) => esc_url( admin_url( 'admin.php?page=tablepress' . $args ) );
-	$links = array();
-	if ( ! empty( $field['value'] ) ) {
-		$links[] = '<a href="' . $tp( '&action=edit&table_id=' . absint( $field['value'] ) ) . '" target="_blank">Edit this table &#8599;</a>';
-	}
-	$links[] = '<a href="' . $tp( '&action=add' ) . '" target="_blank">Add new table &#8599;</a>';
-	$links[] = '<a href="' . $tp( '&action=import' ) . '" target="_blank">Import table &#8599;</a>';
-	$field['instructions'] = implode( ' &middot; ', $links ) . '<br>After adding, save this application, then pick the new table here.';
-	return $field;
+// Links under each tab's Table dropdown: edit the chosen table (follows the dropdown live), add or import one.
+// Injected by script because ACF hides per-row help text in table-layout repeaters.
+function shcp_tp_url( $args ) {
+	return admin_url( 'admin.php?page=tablepress' . $args );
+}
+add_action( 'acf/input/admin_footer', function () {
+	?>
+	<script>
+	(function ($) {
+		var url = <?php echo wp_json_encode( shcp_tp_url( '&action=' ) ); ?>;
+		var key = '.acf-field[data-key="field_shcp_tab_table"]';
+		function sync(f) {
+			var id = f.find('select').val();
+			f.find('.shcp-tp-edit').attr('href', url + 'edit&table_id=' + id).toggle(!!id);
+		}
+		function init(root) {
+			$(root).find(key).add($(root).filter(key)).each(function () {
+				var f = $(this);
+				if (!f.find('.shcp-tp-links').length) {
+					f.find('.acf-input').append('<div class="shcp-tp-links" style="margin-top:6px;font-size:12px;line-height:1.6">'
+						+ '<a class="shcp-tp-edit" target="_blank">Edit this table &#8599;</a> '
+						+ '<a target="_blank" href="' + url + 'add">Add new table &#8599;</a> '
+						+ '<a target="_blank" href="' + url + 'import">Import table &#8599;</a></div>');
+				}
+				sync(f);
+			});
+		}
+		$(document).on('change', key + ' select', function () { sync($(this).closest('.acf-field')); });
+		$(function () { init(document); });
+		acf.addAction('append', init);
+	})(jQuery);
+	</script>
+	<?php
 } );
 
 // New TablePress tables start styled for this site: no DataTables JS, no zebra/hover.
