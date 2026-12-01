@@ -71,6 +71,13 @@ add_shortcode( 'shcp_menu', function ( $atts ) {
 	) );
 } );
 
+// Default sidebar order on the application edit screen (a user's own drag-and-drop order still wins).
+add_filter( 'get_user_option_meta-box-order_application', fn( $order ) => $order ?: array(
+	'side'     => 'submitdiv,postimagediv,ml_box,product_linediv,pageparentdiv',
+	'normal'   => '',
+	'advanced' => '',
+) );
+
 add_action( 'init', function () {
 	register_post_type( 'application', array(
 		'label'        => 'Applications',
