@@ -123,7 +123,7 @@ add_action( 'acf/include_fields', function () {
 				'key'          => 'field_shcp_sections',
 				'name'         => 'spec_sections',
 				'label'        => 'Specification sections',
-				'instructions' => 'Tables live in TablePress (CSV/Excel import, add rows/columns): use the links under the Table dropdown of each tab to edit, add or import one. A section without heading renders its table directly; with a heading it becomes a collapsible block.',
+				'instructions' => 'Manage tables in TablePress using the Table dropdown to edit, add rows or columns, or import CSV/Excel files. Sections with headings are collapsible. Tables without headings appear directly.',
 				'type'         => 'repeater',
 				'layout'       => 'block',
 				'button_label' => 'Add section',
