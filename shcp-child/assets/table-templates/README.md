@@ -4,12 +4,14 @@ Tables live in **TablePress** (WP admin → TablePress). In an application, pick
 
 ## Import (TablePress → Import a Table)
 
-| Format | Use it for | Notes |
-|---|---|---|
-| **CSV** (recommended) | Anything from Excel / Google Sheets | Save as "CSV UTF-8". Comma or semicolon both work. UTF-8 keeps symbols like °C and ± intact. |
-| **Excel** (.xlsx / .xls) | Directly from a spreadsheet | Only the first sheet is read. Formatting is ignored, text only. |
-| JSON | Re-importing a TablePress export | |
-| HTML | Tables copied from a web page | Avoid for merged-header tables. |
+Only **file uploads** of these types are accepted (enforced on the server, other types show an error):
+
+| Format | Notes |
+|---|---|
+| **CSV** (.csv) | Save as "CSV UTF-8". Comma or semicolon both work. UTF-8 keeps symbols like °C and ± intact. |
+| **Excel** (.xlsx) | Only the first sheet is read. Formatting is ignored, text only. |
+
+URL, server-path and pasted-text imports, ZIP, JSON, HTML and .xls are switched off.
 
 Rules:
 - **First row = table header** (dark blue row on the site).
@@ -27,6 +29,4 @@ Download from the **Table** column header in the application editor, or from `sh
 
 ## Export (TablePress → Export a Table)
 
-CSV, JSON or HTML. CSV and JSON re-import identically (tested, including the merged-header table). HTML export of a merged-header table re-imports with the header rows in the wrong order, so use CSV.
-
-Full editor walkthrough with screenshots: `docs/editing-applications.md` (local only).
+CSV only. TablePress cannot export .xlsx; open the CSV in Excel and save as .xlsx if needed. CSV re-imports identically (tested, including the merged-header table).

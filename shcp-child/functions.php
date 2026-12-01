@@ -214,6 +214,48 @@ add_action( 'acf/input/admin_footer', function () {
 	<?php
 } );
 
+// TablePress import: CSV and Excel (.xlsx) uploads only. Export: CSV only (TablePress cannot export .xlsx).
+add_filter( 'tablepress_exporters', fn( $exporters ) => array_intersect_key( $exporters, array( 'csv' => 1 ) ) );
+
+add_action( 'admin_post_tablepress_import', function () {
+	$names = (array) ( $_FILES['import_file_upload']['name'] ?? array() );
+	$ok    = 'file-upload' === ( $_POST['import']['source'] ?? '' ) && array_filter( $names );
+	foreach ( array_filter( $names ) as $name ) {
+		$ok = $ok && in_array( strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ), array( 'csv', 'xlsx' ), true );
+	}
+	if ( ! $ok ) {
+		TablePress::redirect( array( 'action' => 'import', 'message' => 'error_import', 'error_details' => 'Only CSV (.csv) and Excel (.xlsx) file uploads are accepted.' ) );
+	}
+}, 1 );
+
+add_action( 'admin_footer', function () {
+	if ( 'tablepress' !== ( $_GET['page'] ?? '' ) || 'import' !== ( $_GET['action'] ?? '' ) ) {
+		return;
+	}
+	?>
+	<script>
+	(function () {
+		function tidy() {
+			var f = document.getElementById('tables-import-file-upload');
+			if (f) f.accept = '.csv,.xlsx';
+			['url', 'server', 'form-field'].forEach(function (v) {
+				var r = document.querySelector('input[name="import[source]"][value="' + v + '"]');
+				if (r) r.parentElement.parentElement.style.display = 'none';
+			});
+			document.querySelectorAll('p, span, div').forEach(function (e) {
+				if (e.children.length) return;
+				var t = e.textContent.trim();
+				if (t.indexOf('TablePress can import') === 0) e.textContent = 'Import tables from CSV (.csv) or Excel (.xlsx) files.';
+				if (t.indexOf('multiple tables by placing them in a ZIP') > -1) e.textContent = 'Accepted files: .csv and .xlsx. The first row is the table header.';
+			});
+		}
+		tidy();
+		new MutationObserver(tidy).observe(document.body, { childList: true, subtree: true });
+	})();
+	</script>
+	<?php
+} );
+
 // New TablePress tables start styled for this site: no DataTables JS, no zebra/hover.
 add_filter( 'tablepress_table_template', function ( $table ) {
 	$table['options']['use_datatables']         = false;
