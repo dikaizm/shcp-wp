@@ -442,3 +442,22 @@ add_shortcode( 'shcp_footer', function ( $atts ) {
 	}
 	return '<p class="shcp-footer-name">' . esc_html( shcp_footer_field( 'company' ) ) . '</p><p class="shcp-t">' . implode( '<br>', array_filter( $lines ) ) . '</p>';
 } );
+
+// Admin sidebar grouped by use: content, site settings, admin tools. Posts, Comments, Templates and the Hello theme page go last.
+add_action( 'admin_menu', function () {
+	$GLOBALS['menu'][] = array( '', 'read', 'separator3', '', 'wp-menu-separator' );
+} );
+add_filter( 'custom_menu_order', '__return_true' );
+add_filter( 'menu_order', function () {
+	return array(
+		'index.php',
+		'separator1',
+		'edit.php?post_type=page', 'edit.php?post_type=application', 'tablepress', 'shcp-footer', 'upload.php', 'wpcf7', 'wpcf7-dashboard',
+		'separator2',
+		'elementor-home', 'mlang',
+		'separator3',
+		'themes.php', 'plugins.php', 'users.php', 'tools.php', 'options-general.php', 'edit.php?post_type=acf-field-group',
+		'separator-last',
+		'edit.php', 'edit-comments.php', 'edit.php?post_type=elementor_library', 'elementor', 'hello-elementor',
+	);
+} );
