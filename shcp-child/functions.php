@@ -351,8 +351,7 @@ add_filter( 'wpcf7_autop_or_not', '__return_false' );
 // Section reveal (fade in + small move up): the class is set before first paint so sections
 // never flash visible-then-hidden. If site.js doesn't confirm within 4s, everything is shown.
 add_action( 'wp_head', function () {
-	// Motion switched off for now; flip to true to bring the reveal back.
-	if ( ! apply_filters( 'shcp_reveal_enabled', false ) ) {
+	if ( ! apply_filters( 'shcp_reveal_enabled', true ) ) {
 		return;
 	}
 	// Not inside the Elementor editor preview: new sections must stay visible while editing.
