@@ -289,7 +289,7 @@ def hero_carousel(lang, t):
 
 def stats(lang):
     icons = ["icon-quality.svg", "icon-countries.svg", "icon-plants.svg", "icon-capacity.svg"]
-    cards = [con(icon_img(i), heading(n, 56, WHITE, "p", "center"), text(l, 20, WHITE, "center", m="m-body-r"),
+    cards = [con(icon_img(i), con(heading(n, 56, WHITE, "p", "center"), text(l, 20, WHITE, "center", m="m-body-r"), gap=0, **gm(0)),
                  width=280, gap=16, pad=(32,), align="center", classes="shcp-stat",
                  bg=gradient("rgba(255,255,255,0.5)", "rgba(255,255,255,0.25)"),
                  border_border="solid", border_width=box(2), border_color=WHITE, border_radius=box(8),
