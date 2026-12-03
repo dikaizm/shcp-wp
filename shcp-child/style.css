@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.9
+Version: 2.1.10
 Text Domain: shcp
 */
 
@@ -371,7 +371,7 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 
 	/* Detail hero: card on navy, then 280px photo */
 	.shcp-detail-hero { background-size: 100% 280px !important; background-position: center bottom !important; }
-	.shcp-detail-hero .shcp-glass { width: 360px !important; max-width: 100%; margin: 0 auto; background: linear-gradient(116.8deg, #fff 49%, rgba(255, 255, 255, .5) 116%); }
+	.shcp-detail-hero .shcp-glass { width: 100% !important; max-width: 100%; margin: 0; background: linear-gradient(116.8deg, #fff 49%, rgba(255, 255, 255, .5) 116%); }
 
 	/* Highlights: 160 cards, icon 48 */
 	.shcp-stat { justify-content: flex-start; }
