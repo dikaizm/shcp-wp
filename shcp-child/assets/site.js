@@ -88,12 +88,17 @@ document.addEventListener('click', function (e) {
 			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(g, g.classList.contains('is-collapsed')); }
 		});
 	});
+	var moved = false;
+	['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { moved = true; }, { passive: true, once: true }); });
 	function openHash() {
 		var g = location.hash && document.querySelector('.shcp-group' + location.hash);
 		if (g) { toggle(g, true); g.scrollIntoView(); }
 	}
 	openHash();
-	window.addEventListener('hashchange', openHash);
+	// Images and fonts shift the layout after the first scroll: land on the group again once the page has settled, unless the visitor already scrolled.
+	function settle() { if (!moved) openHash(); }
+	window.addEventListener('load', function () { settle(); setTimeout(settle, 400); });
+	window.addEventListener('hashchange', function () { moved = false; openHash(); });
 })();
 
 /* Milestones scroll to the screen edge: --bleed = distance from the viewport edge to the content edge. */
