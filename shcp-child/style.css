@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.20
+Version: 2.1.21
 Text Domain: shcp
 */
 
@@ -261,6 +261,7 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 .shcp-spec-panel .tablepress thead th { background: var(--shcp-navy); color: #fff; font-weight: 500; font-size: 18px; padding: 8px 16px; vertical-align: middle; }
 .shcp-spec-panel .tablepress thead tr + tr th { background: var(--shcp-blue); }
 .shcp-spec-panel .shcp-long { display: block; min-width: 240px; } /* long text never squeezed into a narrow column */
+@media (min-width: 768px) and (max-width: 1024px) { .shcp-spec-panel .shcp-long { min-width: 340px; } } /* tablet swipes anyway, so give long text room */
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1024px) {
