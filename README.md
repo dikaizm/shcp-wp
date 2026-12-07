@@ -44,6 +44,13 @@ scripts/wp eval-file "$PWD/scripts/push-elementor.php" --user=admin   # --user r
 
 TablePress → Import (CSV/Excel) or Edit (add rows/columns). `#colspan#` / `#rowspan#` merge cells; set table head rows to 2 for two-row headers. Then Applications → edit → Specification sections → tab → pick the table. Empty tab table = greyed-out tab.
 
+## Email (contact form)
+
+wp-admin > Email (administrators): Gmail address, app password, inquiry recipient. Gmail sending starts once the
+app password is saved; until then staging mail stays in Mailpit. The password is stored in the database, so treat
+DB dumps as secrets.
+The same page lists the latest 100 contact form submissions (visitor data, also in DB dumps).
+
 ## Staging (stelar-server-02)
 
 Client preview: https://shcp-staging.stelarlab.co (Caddy basic-auth + noindex).

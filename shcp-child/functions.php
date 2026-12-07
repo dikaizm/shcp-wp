@@ -448,6 +448,155 @@ add_shortcode( 'shcp_footer', function ( $atts ) {
 	return '<p class="shcp-footer-name">' . esc_html( shcp_footer_field( 'company' ) ) . '</p><p class="shcp-t">' . implode( '<br>', array_filter( $lines ) ) . '</p>';
 } );
 
+// Outgoing mail through Gmail. Account, app password and recipient are edited in wp-admin > Email (administrators only).
+add_action( 'acf/init', function () {
+	acf_add_options_page( array(
+		'page_title' => 'Email',
+		'menu_title' => 'Email',
+		'menu_slug'  => 'shcp-email',
+		'capability' => 'manage_options',
+		'icon_url'   => 'dashicons-email',
+		'position'   => 60,
+		'redirect'   => false,
+	) );
+} );
+
+add_action( 'acf/include_fields', function () {
+	acf_add_local_field_group( array(
+		'key'      => 'group_shcp_email',
+		'title'    => 'Gmail sending',
+		'location' => array( array( array( 'param' => 'options_page', 'operator' => '==', 'value' => 'shcp-email' ) ) ),
+		'fields'   => array(
+			array( 'key' => 'field_shcp_smtp_user', 'name' => 'smtp_user', 'label' => 'Gmail address', 'type' => 'email', 'instructions' => 'The account that sends the website emails.' ),
+			array( 'key' => 'field_shcp_smtp_pass', 'name' => 'smtp_pass', 'label' => 'App password', 'type' => 'password', 'instructions' => 'Not the normal Gmail password. Turn on 2-Step Verification, then create one at myaccount.google.com/apppasswords. Leave empty to switch Gmail sending off.' ),
+			array( 'key' => 'field_shcp_smtp_to', 'name' => 'smtp_to', 'label' => 'Send inquiries to', 'type' => 'email', 'instructions' => 'Receives the contact form, both languages.' ),
+		),
+	) );
+} );
+
+function shcp_email_option( $name ) {
+	return function_exists( 'get_field' ) ? trim( (string) get_field( $name, 'option' ) ) : '';
+}
+
+// Priority 20: wins over the staging mail catcher once an app password is saved.
+add_action( 'phpmailer_init', function ( $mailer ) {
+	$user = shcp_email_option( 'smtp_user' );
+	$pass = str_replace( ' ', '', shcp_email_option( 'smtp_pass' ) ); // Google shows it in groups of four
+	if ( ! $user || ! $pass ) {
+		return;
+	}
+	$mailer->isSMTP();
+	$mailer->Host        = 'smtp.gmail.com';
+	$mailer->Port        = 587;
+	$mailer->SMTPSecure  = 'tls';
+	$mailer->SMTPAutoTLS = true;
+	$mailer->SMTPAuth    = true;
+	$mailer->Username    = $user;
+	$mailer->Password    = $pass;
+	$mailer->setFrom( $user, $mailer->FromName, false ); // Gmail only sends as the logged-in account
+}, 20 );
+
+add_filter( 'wpcf7_mail_components', function ( $components, $form, $mail ) {
+	$to = shcp_email_option( 'smtp_to' );
+	if ( $to && 'mail' === $mail->name() ) {
+		$components['recipient'] = $to;
+	}
+	return $components;
+}, 10, 3 );
+
+// "Send test email" button on the Email page.
+add_action( 'admin_notices', function () {
+	if ( 'shcp-email' !== ( $_GET['page'] ?? '' ) || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$key = 'shcp_test_mail_' . get_current_user_id();
+	if ( $result = get_transient( $key ) ) {
+		delete_transient( $key );
+		printf( '<div class="notice notice-%s"><p>%s</p></div>', esc_attr( $result[0] ), esc_html( $result[1] ) );
+	}
+	printf(
+		'<div class="notice notice-info"><p><a class="button" href="%s">Send test email</a> &nbsp;Click Update first, then test.</p></div>',
+		esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=shcp_test_mail' ), 'shcp_test_mail' ) )
+	);
+} );
+
+add_action( 'admin_post_shcp_test_mail', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Not allowed.' );
+	}
+	check_admin_referer( 'shcp_test_mail' );
+	$to    = shcp_email_option( 'smtp_to' );
+	$error = '';
+	add_action( 'wp_mail_failed', function ( $e ) use ( &$error ) {
+		$error = $e->get_error_message();
+	} );
+	if ( ! shcp_email_option( 'smtp_user' ) || ! shcp_email_option( 'smtp_pass' ) || ! $to ) {
+		$result = array( 'warning', 'Fill in all three fields and click Update first.' );
+	} elseif ( wp_mail( $to, 'SHCP website test email', 'Gmail sending works.' ) ) {
+		$result = array( 'success', "Test email sent to $to." );
+	} else {
+		$result = array( 'error', "Not sent: $error" );
+	}
+	set_transient( 'shcp_test_mail_' . get_current_user_id(), $result, MINUTE_IN_SECONDS );
+	wp_safe_redirect( admin_url( 'admin.php?page=shcp-email' ) );
+	exit;
+} );
+
+// Contact form submissions: saved before the mail goes out (kept even if sending fails), listed on the Email page.
+add_action( 'init', function () {
+	register_post_type( 'shcp_inquiry', array( 'public' => false ) );
+} );
+
+add_action( 'wpcf7_before_send_mail', function ( $form, $abort, $submission ) {
+	$data = array();
+	foreach ( array( 'full-name', 'company', 'your-email', 'phone', 'inquiry', 'your-message' ) as $name ) {
+		$data[ $name ] = sanitize_textarea_field( implode( ', ', (array) $submission->get_posted_data( $name ) ) );
+	}
+	wp_insert_post( wp_slash( array(
+		'post_type'   => 'shcp_inquiry',
+		'post_status' => 'private',
+		'post_title'  => $data['full-name'],
+		'meta_input'  => array( 'shcp_data' => $data ),
+	) ) );
+}, 10, 3 );
+
+add_action( 'acf/include_fields', function () {
+	acf_add_local_field_group( array(
+		'key'        => 'group_shcp_inquiries',
+		'title'      => 'Form submissions',
+		'menu_order' => 1,
+		'location'   => array( array( array( 'param' => 'options_page', 'operator' => '==', 'value' => 'shcp-email' ) ) ),
+		'fields'     => array( array( 'key' => 'field_shcp_inquiries', 'label' => '', 'type' => 'message', 'new_lines' => '' ) ),
+	) );
+} );
+
+add_filter( 'acf/load_field/key=field_shcp_inquiries', function ( $field ) {
+	if ( ! is_admin() || 'shcp-email' !== ( $_GET['page'] ?? '' ) || ! current_user_can( 'manage_options' ) ) {
+		return $field;
+	}
+	// ponytail: latest 100 only, add paging or CSV export if the client needs older ones here
+	$posts = get_posts( array( 'post_type' => 'shcp_inquiry', 'post_status' => 'private', 'numberposts' => 100, 'lang' => '' ) );
+	$rows  = '';
+	foreach ( $posts as $post ) {
+		$d     = (array) get_post_meta( $post->ID, 'shcp_data', true ) + array_fill_keys( array( 'full-name', 'company', 'your-email', 'phone', 'inquiry', 'your-message' ), '' );
+		$rows .= sprintf(
+			'<tr><td>%s</td><td>%s<br>%s</td><td><a href="mailto:%s">%s</a><br>%s</td><td>%s</td><td>%s</td></tr>',
+			esc_html( get_the_date( 'j M Y H:i', $post ) ),
+			esc_html( $d['full-name'] ),
+			esc_html( $d['company'] ),
+			esc_attr( $d['your-email'] ),
+			esc_html( $d['your-email'] ),
+			esc_html( $d['phone'] ),
+			esc_html( $d['inquiry'] ),
+			nl2br( esc_html( $d['your-message'] ) )
+		);
+	}
+	$field['message'] = $rows
+		? '<table class="widefat striped"><thead><tr><th>Date</th><th>Name / Company</th><th>E-mail / Phone</th><th>Inquiry</th><th>Message</th></tr></thead><tbody>' . $rows . '</tbody></table>'
+		: '<p>No submissions yet.</p>';
+	return $field;
+} );
+
 // Admin sidebar grouped by use: content, site settings, admin tools. Posts, Comments, Templates and the Hello theme page go last.
 add_action( 'admin_menu', function () {
 	$GLOBALS['menu'][] = array( '', 'read', 'separator3', '', 'wp-menu-separator' );
@@ -457,7 +606,7 @@ add_filter( 'menu_order', function () {
 	return array(
 		'index.php',
 		'separator1',
-		'edit.php?post_type=page', 'edit.php?post_type=application', 'tablepress', 'shcp-footer', 'upload.php', 'wpcf7', 'wpcf7-dashboard',
+		'edit.php?post_type=page', 'edit.php?post_type=application', 'tablepress', 'shcp-footer', 'upload.php', 'wpcf7', 'wpcf7-dashboard', 'shcp-email',
 		'separator2',
 		'elementor-home', 'mlang',
 		'separator3',
