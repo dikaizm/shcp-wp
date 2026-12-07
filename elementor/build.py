@@ -270,9 +270,8 @@ def hero(lang, bg_name, person, title, body, cta, cta_link, height=720, card_w=9
 def hero_carousel(lang, t):
     # Native Elementor nested carousel: every slide is a normal container, edited visually in the editor
     # (add/duplicate/delete a slide in the Slides list, then edit its widgets and images).
-    slides = [("home_title", "home_body", "learn_more", "#stats", "hero-home-bg", "hero-home-people"),
-              ("about_title", "about_body", "learn_more", url(lang, "about", "#stats"), "hero-about-bg", "hero-about-person"),
-              ("prod_title", "prod_body", "prod_btn", url(lang, "products"), "hero-products-bg", "hero-products-person")]
+    # client: all three slides show the first banner for now
+    slides = [("home_title", "home_body", "learn_more", "#stats", "hero-home-bg", "hero-home-people")] * 3
     kids = []
     for i, (a, b, c, link, bg, pp) in enumerate(slides):
         k = hero(lang, bg, pp, t[a], t[b], t[c], link, tag_="h1" if i == 0 else "h2",
@@ -325,7 +324,7 @@ def header():
               direction="row", align="center", gap=80, classes="shcp-nav")
     return con(con(logo, nav, burger, direction="row", boxed=FRAME, justify="space-between", align="center",
                    mobile_dir="row", flex_wrap_mobile="nowrap"),
-               full=True, pad=(8, 16), min_h=120, align="center", justify="center", bg=bg_image("header-bg"),
+               full=True, pad=(8, 16), min_h=104, align="center", justify="center", bg=bg_image("header-bg"),
                border_border="solid", border_width=box(0, 0, 1, 0), border_color="#C1C1C1",
                classes="shcp-header shcp-fx", min_height_mobile=px(76), **pm(20, 32))
 
@@ -393,10 +392,9 @@ def home(lang):
                 ("product-amino", t["home_products"][2]), ("product-trading", t["home_products"][3])]
     prods = con(
         con(*[con(image(i, 8, width=100, height=200, cover=True, _css_classes="shcp-bordered"),
-                  heading(n, 21, tag_="h3", weight="600"), width=277, gap=16, width_tablet=px(47, "%"),
-                  width_mobile=px(100, "%"), **gm(16))
+                  heading(n, 21, tag_="h3", weight="600"), width=277, gap=16, **gm(16))
               for i, n in products],
-            direction="row", gap=36, mobile_dir="column", flex_direction_tablet="row", flex_wrap_tablet="wrap", **gm(24)),
+            direction="row", gap=36, mobile_dir="row", classes="shcp-scroll-x shcp-products", **gm(24)),
         con(heading(t["home_products_title"], 48, WHITE), text(t["home_products_body"], 20, WHITE),
             button(t["home_products_btn"], url(lang, "products")),
             width=880, gap=40, pad=(40,), bg=solid(NAVY), border_border="solid", border_width=box(2),

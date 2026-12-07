@@ -298,7 +298,12 @@ add_shortcode( 'shcp_benefits', function () {
 } );
 
 function shcp_render_table( $id ) {
-	return $id ? do_shortcode( '[table id=' . absint( $id ) . ' use_datatables=false /]' ) : '';
+	if ( ! $id ) {
+		return '';
+	}
+	// Long text cells get a span, so mobile CSS can wrap them while codes and numbers stay on one line.
+	$html = do_shortcode( '[table id=' . absint( $id ) . ' use_datatables=false /]' );
+	return preg_replace( '~(<td[^>]*>)([^<]{40,})(?=</td>)~', '$1<span class="shcp-long">$2</span>', $html );
 }
 
 // [shcp_spec] spec sections: optional collapsible heading, description, variant tabs of TablePress tables.

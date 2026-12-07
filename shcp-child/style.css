@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.13
+Version: 2.1.20
 Text Domain: shcp
 */
 
@@ -43,7 +43,7 @@ body { font-family: Poppins, sans-serif; color: var(--shcp-navy); letter-spacing
 .elementor-location-header { position: sticky; top: 0; z-index: 9990; }
 .e-con.shcp-header { background-color: #fff; }
 .admin-bar .elementor-location-header { top: 32px; }
-html { scroll-padding-top: 120px; }
+html { scroll-padding-top: 104px; }
 @media (max-width: 782px) { .admin-bar .elementor-location-header { top: 46px; } }
 @media (max-width: 1024px) { html { scroll-padding-top: 77px; } }
 .shcp-header .shcp-menu ul { display: flex; align-items: center; gap: 0; list-style: none; margin: 0; padding: 0; }
@@ -246,17 +246,21 @@ details.shcp-spec > summary::after { content: ""; width: 10px; height: 10px; bor
 details.shcp-spec[open] > summary::after { transform: rotate(-135deg); }
 details.shcp-spec[open] > summary { margin-bottom: 24px; }
 .shcp-spec-text { font: 500 18px/26px Poppins, sans-serif; margin: 0 0 24px; }
-.shcp-spec-tabs { display: flex; flex-wrap: wrap; margin-bottom: 24px; }
+.shcp-spec-tabs { display: flex; margin-bottom: 24px; }
 .shcp-spec-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 16px 24px 8px; color: var(--shcp-green); font: 500 18px/26px Poppins, sans-serif; cursor: pointer; }
 .shcp-spec-tabs button:hover, .shcp-spec-tabs button:focus { background: none; color: var(--shcp-green); }
 .shcp-spec-tabs button[aria-selected="true"] { border-color: var(--shcp-green); }
 .shcp-spec-tabs button:disabled { opacity: .25; cursor: default; }
+/* Always one row of tabs, swipe sideways when they exceed the container */
+.shcp-spec-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.shcp-spec-tabs button { flex: 0 0 auto; white-space: nowrap; }
 .shcp-spec-panel { overflow-x: auto; scrollbar-width: none; }
 .shcp-spec-panel::-webkit-scrollbar { display: none; } /* client decision: no visible scrollbar */
 .shcp-spec-panel .tablepress { width: 100%; margin: 0; border-collapse: collapse; color: var(--shcp-navy); font-size: 16px; }
 .shcp-spec-panel .tablepress :is(th, td) { border: 1px solid var(--shcp-line); padding: 10px 12px; text-align: center; vertical-align: top; background: #fff; }
 .shcp-spec-panel .tablepress thead th { background: var(--shcp-navy); color: #fff; font-weight: 500; font-size: 18px; padding: 8px 16px; vertical-align: middle; }
 .shcp-spec-panel .tablepress thead tr + tr th { background: var(--shcp-blue); }
+.shcp-spec-panel .shcp-long { display: block; min-width: 240px; } /* long text never squeezed into a narrow column */
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1024px) {
@@ -293,6 +297,15 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-scroll-x { --sx: 40px; margin-left: calc(-1 * var(--sx)) !important; margin-right: calc(-1 * var(--sx)) !important; max-width: none !important; width: calc(100% + 2 * var(--sx)) !important; padding-left: var(--sx) !important; padding-right: var(--sx) !important; scroll-padding-left: var(--sx); box-sizing: border-box; }
 }
 @media (max-width: 767px) { .shcp-scroll-x { --sx: 24px; } }
+/* Home products slider, 24px apart: tablet keeps the desktop 277x200 photos, mobile 240x160 (Figma) */
+@media (max-width: 1024px) {
+	.e-con.shcp-products { gap: 24px !important; }
+	.shcp-products.shcp-scroll-x > .elementor-element { flex-basis: 277px !important; width: 277px !important; }
+}
+@media (max-width: 767px) {
+	.shcp-products.shcp-scroll-x > .elementor-element { flex-basis: 240px !important; width: 240px !important; }
+	.shcp-products img { height: auto !important; aspect-ratio: 3 / 2; }
+}
 
 /* Burger menu from tablet down */
 @media (max-width: 1024px) {
@@ -425,11 +438,12 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-specs { gap: 40px; }
 	details.shcp-spec > summary { font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: .5px; padding-bottom: 8px; }
 	.shcp-spec-text { font-size: 14px; line-height: 20px; letter-spacing: .5px; margin-bottom: 24px; }
-	.shcp-spec-tabs { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 24px; scrollbar-width: none; }
-	.shcp-spec-tabs button { padding: 16px 24px 4px; font-size: 14px; line-height: 20px; font-weight: 400; white-space: nowrap; }
+	.shcp-spec-tabs { margin-bottom: 24px; }
+	.shcp-spec-tabs button { padding: 16px 24px 4px; font-size: 14px; line-height: 20px; font-weight: 400; }
 	.shcp-spec-panel .tablepress { width: max-content; min-width: 100%; font-size: 14px; line-height: 20px; }
-	.shcp-spec-panel .tablepress :is(th, td) { padding: 8px 12px; }
-	.shcp-spec-panel .tablepress thead th { font-size: 14px; line-height: 20px; padding: 8px 12px; }
+	.shcp-spec-panel .tablepress :is(th, td) { padding: 8px; }
+	.shcp-spec-panel .tablepress thead th { font-size: 14px; line-height: 20px; padding: 8px; }
+	.shcp-spec-panel .shcp-long { min-width: 0; width: 170px; margin: 0 auto; }
 	.shcp-detail-buttons { flex-direction: column; gap: 24px; }
 	.shcp-btn { width: 100%; font-size: 16px; line-height: 24px; padding: 8px 12px; justify-content: center; }
 	.shcp-glass .shcp-btn { width: auto; }
@@ -474,6 +488,7 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 /* Application cards: the title slot grows to the longest title in the row, so images line up in every column count. */
 .shcp-app-card .elementor-widget-heading { width: 100%; }
 .shcp-app-card .elementor-widget-heading { flex-grow: 1; }
+.shcp-app-card .elementor-heading-title { min-height: 2lh; } /* title slot always two lines */
 
 /* About strengths: two-line title slot + text grows, so the four photos line up and cards share one height. */
 .e-con.shcp-strength { align-self: stretch; }
