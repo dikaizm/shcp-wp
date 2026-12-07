@@ -1,0 +1,48 @@
+# Second preview for trying out Elementor editing, separate from the main staging content.
+# Own WordPress files and database; borrows the main stack's MariaDB and Mailpit to save RAM.
+# Start the main stack (deploy/staging) first.
+name: shcp-staging-2
+
+x-env: &env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: shcp2
+  WORDPRESS_DB_USER: shcp2
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+  WORDPRESS_TABLE_PREFIX: wp_
+
+services:
+  wp:
+    image: wordpress:php8.4-fpm
+    restart: unless-stopped
+    mem_limit: 300m
+    ports:
+      - "127.0.0.1:9082:9000"   # FastCGI for the host's Caddy
+    environment:
+      <<: *env
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', 'https://shcp-staging-2.stelarlab.co');
+        define('WP_SITEURL', 'https://shcp-staging-2.stelarlab.co');
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_AUTO_UPDATE_CORE', false);
+        define('WP_MEMORY_LIMIT', '256M');
+    volumes:
+      - ./html:/var/www/html
+      - ./php.ini:/usr/local/etc/php/conf.d/zz-shcp.ini:ro
+      - ./fpm.conf:/usr/local/etc/php-fpm.d/zz-shcp.conf:ro
+      - ./repo:/opt/shcp-staging-2/repo:ro
+
+  cli:
+    image: wordpress:cli
+    profiles: ["tools"]
+    user: "33:33"
+    mem_limit: 256m
+    environment: *env
+    volumes:
+      - ./html:/var/www/html
+      - ./php.ini:/usr/local/etc/php/conf.d/zz-shcp.ini:ro
+      - ./repo:/opt/shcp-staging-2/repo:ro
+
+networks:
+  default:
+    name: shcp-staging_default
+    external: true

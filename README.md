@@ -59,3 +59,8 @@ The theme (`shcp-child/`) and the mail catcher are bind-mounted from the git che
 `/opt/shcp-staging/repo`; update with `/opt/shcp-staging/repo/deploy/staging/update.sh`.
 Database, uploads and plugins were seeded once from the local site (not in git).
 `design/` and `assets/` (client material) are intentionally not in this repo.
+
+### Staging 2 (editing sandbox)
+
+https://shcp-staging-2.stelarlab.co: a copy of staging for trying Elementor edits; nothing done there reaches
+staging. Update with `/opt/shcp-staging-2/repo/deploy/staging-2/update.sh`.
