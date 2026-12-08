@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.28
+Version: 2.1.29
 Text Domain: shcp
 */
 
@@ -35,6 +35,9 @@ body { font-family: Poppins, sans-serif; color: var(--shcp-navy); letter-spacing
 		opacity: 0;
 		transform: var(--reveal, translateY(40px));
 	}
+	/* cards: only those site.js tagged are hidden, so none can stay invisible */
+	.shcp-js .e-loop-item[data-anim] { transition: opacity 1.2s cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0s), transform 1.2s cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0s); }
+	.shcp-js .e-loop-item[data-anim]:not(.is-in) { opacity: 0; transform: var(--reveal); }
 	[data-anim="left"] { --reveal: translateX(-80px); }
 	[data-anim="right"] { --reveal: translateX(80px); }
 	[data-anim="zoom"] { --reveal: scale(.92); }

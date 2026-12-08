@@ -74,8 +74,15 @@ document.addEventListener('click', function (e) {
 			el.style.setProperty('--reveal-delay', Math.min(k, 3) * 0.15 + 's');
 		});
 	});
+	// Application cards reveal one by one: their section is far taller than the screen.
+	var cards = document.querySelectorAll('.shcp-group .e-loop-item');
+	cards.forEach(function (card, i) {
+		card.dataset.anim = turns[(i + 1) % turns.length];
+		card.style.setProperty('--reveal-delay', (i % 4) * 0.15 + 's');
+	});
 	if (!('IntersectionObserver' in window)) {
 		sections.forEach(function (s) { s.classList.add('is-in'); });
+		cards.forEach(function (c) { c.classList.add('is-in'); });
 	} else {
 		var io = new IntersectionObserver(function (entries) {
 			entries.forEach(function (e) {
@@ -83,6 +90,7 @@ document.addEventListener('click', function (e) {
 			});
 		}, { rootMargin: '0px 0px -8% 0px' });
 		sections.forEach(function (s) { io.observe(s); });
+		cards.forEach(function (c) { io.observe(c); });
 	}
 	root.classList.add('shcp-ready');
 })();
