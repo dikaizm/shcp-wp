@@ -60,6 +60,20 @@ document.addEventListener('click', function (e) {
 	var root = document.documentElement;
 	if (!root.classList.contains('shcp-js')) return;
 	var sections = document.querySelectorAll(':is([data-elementor-type="wp-page"], [data-elementor-type="single-post"]) > .e-con:not(:first-child)');
+	// Direction: side-by-side columns come in from their own side; full-width blocks take turns.
+	var turns = ['up', 'left', 'zoom', 'right'];
+	sections.forEach(function (section, i) {
+		var inner = section.querySelector(':scope > .e-con-inner') || section;
+		var width = section.getBoundingClientRect().width;
+		Array.prototype.forEach.call(inner.children, function (el, k) {
+			var r = el.getBoundingClientRect();
+			var offset = r.left + r.width / 2 - section.getBoundingClientRect().left - width / 2;
+			var side = r.width < width * 0.7 && Math.abs(offset) > width * 0.1;
+			// The milestone row measures its own screen position, so it must not move sideways.
+			el.dataset.anim = el.querySelector('.shcp-milestones') ? 'up' : side ? (offset < 0 ? 'left' : 'right') : turns[(i + k) % turns.length];
+			el.style.setProperty('--reveal-delay', Math.min(k, 3) * 0.15 + 's');
+		});
+	});
 	if (!('IntersectionObserver' in window)) {
 		sections.forEach(function (s) { s.classList.add('is-in'); });
 	} else {
