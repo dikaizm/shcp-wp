@@ -1,7 +1,7 @@
 <?php
 /**
- * One-off: turn the motto, milestone and office HTML widgets into editable widgets (two headings, and the
- * theme's Milestones / Offices lists). Text is read from the database (keeps client edits).
+ * One-off: turn the HTML boxes and the repeated containers into the theme's "Add Item" list widgets
+ * (list-widgets.php), and the motto into two headings. Content is read from the database (keeps client edits).
  * Also upgrades the container-per-item version an earlier run made. Safe to run twice.
  * A previous version of each page stays in its revisions.
  *
@@ -29,6 +29,73 @@ function shcp_list( $type, array $rows ) {
 		);
 	}
 	return shcp_widget( $type, array( 'items' => $items ) );
+}
+
+function shcp_text( $html ) {
+	$html = preg_replace( '~<br\s*/?>\s*|</p>\s*<p[^>]*>~', "\n", (string) $html );
+	return trim( html_entity_decode( strip_tags( $html, '<strong><b><em><i><sup><sub><a>' ), ENT_QUOTES, 'UTF-8' ) );
+}
+
+/** Widgets inside an element, in page order. */
+function shcp_leaves( array $el ) {
+	if ( 'widget' === $el['elType'] ) {
+		return array( $el );
+	}
+	return array_merge( array(), ...array_map( 'shcp_leaves', $el['elements'] ) );
+}
+
+function shcp_signature( array $el ) {
+	return 'container' === $el['elType'] ? implode( ',', array_column( shcp_leaves( $el ), 'widgetType' ) ) : '';
+}
+
+/** List widget from item containers. $map: field => [ position of the source widget, its setting ]. */
+function shcp_from( $type, array $containers, array $map ) {
+	$items = array();
+	foreach ( $containers as $c ) {
+		$leaves = shcp_leaves( $c );
+		$item   = array( '_id' => shcp_id() );
+		foreach ( $map as $field => list( $i, $setting ) ) {
+			$value          = $leaves[ $i ]['settings'][ $setting ] ?? '';
+			$item[ $field ] = is_array( $value ) ? $value : shcp_text( $value );
+		}
+		$items[] = $item;
+	}
+	return shcp_widget( $type, array( 'items' => $items ) );
+}
+
+/** Rows of repeated containers: replaces $el (or its children) with a list widget. Returns how many. */
+function shcp_lists( array &$el ) {
+	$kids = $el['elements'] ?? array();
+	if ( 'container' !== $el['elType'] || ! $kids ) {
+		return 0;
+	}
+	$class = $el['settings']['css_classes'] ?? '';
+	$sigs  = array_map( 'shcp_signature', $kids );
+	$same  = 1 === count( array_unique( $sigs ) ) ? $sigs[0] : '';
+
+	if ( 'image,heading,text-editor' === $same && false !== strpos( $class, 'shcp-stats-row' ) ) {
+		$el = shcp_from( 'shcp-list-stats', $kids, array( 'icon' => array( 0, 'image' ), 'number' => array( 1, 'title' ), 'label' => array( 2, 'editor' ) ) );
+	} elseif ( 'image,heading' === $same && false !== strpos( $class, 'shcp-products' ) ) {
+		$el = shcp_from( 'shcp-list-products', $kids, array( 'image' => array( 0, 'image' ), 'name' => array( 1, 'title' ) ) );
+	} elseif ( 'heading,text-editor,image' === $same && 'shcp-strength' === ( $kids[0]['settings']['css_classes'] ?? '' ) ) {
+		$el = shcp_from( 'shcp-list-strengths', $kids, array( 'title' => array( 0, 'title' ), 'text' => array( 1, 'editor' ), 'image' => array( 2, 'image' ) ) );
+	} elseif ( 'text-editor,text-editor' === $same ) {
+		$el = shcp_from( 'shcp-list-plants', $kids, array( 'name' => array( 0, 'editor' ), 'text' => array( 1, 'editor' ) ) );
+	} elseif ( 'heading' === $same && count( $kids ) > 1 && 'p' === ( shcp_leaves( $kids[0] )[0]['settings']['header_size'] ?? '' ) ) {
+		if ( 'center' === ( shcp_leaves( $kids[0] )[0]['settings']['align'] ?? '' ) ) {
+			$el = shcp_from( 'shcp-list-certs', $kids, array( 'name' => array( 0, 'title' ) ) );
+		} else { // keep the container: it holds the column width
+			$el['elements'] = array( shcp_from( 'shcp-list-policy', $kids, array( 'text' => array( 0, 'title' ) ) ) );
+		}
+	} else {
+		// Mission points: heading + text blocks sitting under the column's own title.
+		$points = array_keys( $sigs, 'heading,text-editor', true );
+		if ( count( $points ) < 2 || 'heading' !== ( $kids[0]['widgetType'] ?? '' ) || count( $points ) !== count( $kids ) - 1 ) {
+			return 0;
+		}
+		$el['elements'] = array( $kids[0], shcp_from( 'shcp-list-mission', array_slice( $kids, 1 ), array( 'title' => array( 0, 'title' ), 'text' => array( 1, 'editor' ) ) ) );
+	}
+	return 1;
 }
 
 function shcp_inner( $node ) {
@@ -72,6 +139,15 @@ function shcp_convert( $markup ) {
 		);
 	}
 
+	if ( preg_match( '~^shcp-chips\b~', $class ) ) {
+		$items = array();
+		foreach ( $x->query( './span', $root ) as $span ) {
+			$items[] = array( '_id' => shcp_id(), 'name' => shcp_text( shcp_inner( $span ) ) );
+		}
+		$settings = array( 'items' => $items ) + ( false !== strpos( $class, 'shcp-chips--end' ) ? array( '_css_classes' => 'shcp-chips-end' ) : array() );
+		return $items ? shcp_widget( 'shcp-list-tags', $settings ) : null;
+	}
+
 	if ( 'shcp-milestones' !== $class && 'shcp-offices' !== $class ) {
 		return null;
 	}
@@ -100,13 +176,18 @@ function shcp_walk( array &$elements, &$done ) {
 			}
 			$el = shcp_list( $class, $rows );
 			++$done;
-		} elseif ( 'html' === ( $el['widgetType'] ?? '' ) && preg_match( '~class="shcp-(motto|milestones|offices)"~', $el['settings']['html'] ?? '' ) ) {
+		} elseif ( 'html' === ( $el['widgetType'] ?? '' ) && preg_match( '~class="shcp-(motto|milestones|offices|chips)\b~', $el['settings']['html'] ?? '' ) ) {
 			$new = shcp_convert( $el['settings']['html'] );
 			if ( $new ) {
 				$el = $new;
 				++$done;
 			} else {
 				WP_CLI::warning( "Unexpected markup, left as is (widget {$el['id']})." );
+			}
+		} elseif ( shcp_lists( $el ) ) {
+			++$done;
+			if ( ! empty( $el['elements'] ) ) {
+				shcp_walk( $el['elements'], $done );
 			}
 		} elseif ( ! empty( $el['elements'] ) ) {
 			shcp_walk( $el['elements'], $done );

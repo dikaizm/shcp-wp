@@ -293,14 +293,8 @@ def hero_carousel(lang, t):
 
 def stats(lang):
     icons = ["icon-quality.svg", "icon-countries.svg", "icon-plants.svg", "icon-capacity.svg"]
-    cards = [con(icon_img(i), con(heading(n, 56, WHITE, "p", "center"), text(l, 20, WHITE, "center", m="m-body-r"), gap=0, **gm(0)),
-                 width=280, gap=16, pad=(32,), align="center", classes="shcp-stat",
-                 bg=gradient("rgba(255,255,255,0.5)", "rgba(255,255,255,0.25)"),
-                 border_border="solid", border_width=box(2), border_color=WHITE, border_radius=box(8),
-                 width_tablet=px(22, "%"), width_mobile=px(160), **pm(16, 8), **gm(16))
-             for i, (n, l) in zip(icons, T[lang]["stats"])]
-    return con(con(*cards, direction="row", boxed=True, wrap="mobile", justify="center", gap=40, mobile_dir="row", classes="shcp-stats-row", **gm(16)),
-               full=True, pad=(80, 16), bg=solid(NAVY), _element_id="stats", **pm(80, 24))
+    rows = [{"_id": uid(), "icon": {"url": ICONS + i, "id": ""}, "number": n, "label": l} for i, (n, l) in zip(icons, T[lang]["stats"])]
+    return con(widget("shcp-list-stats", items=rows), full=True, pad=(80, 16), bg=solid(NAVY), _element_id="stats", **pm(80, 24))
 
 
 def cta_band(lang, body=None, label=None):
@@ -377,9 +371,8 @@ def single_application():
 
 # ---------- pages ----------
 
-def chips(items, color, align=""):
-    spans = "".join(f"<span>{i}</span>" for i in items)
-    return html(f'<div class="shcp-chips {align}" style="color:{color}">{spans}</div>')
+def chips(items, align=""):
+    return widget("shcp-list-tags", items=[{"_id": uid(), "name": i.replace("&amp;", "&")} for i in items], _css_classes=align)
 
 
 def home(lang):
@@ -396,10 +389,7 @@ def home(lang):
     products = [("product-upr", t["home_products"][0]), ("product-alkyd", t["home_products"][1]),
                 ("product-amino", t["home_products"][2]), ("product-trading", t["home_products"][3])]
     prods = con(
-        con(*[con(image(i, 8, width=100, height=200, cover=True, _css_classes="shcp-bordered"),
-                  heading(n, 21, tag_="h3", weight="600"), width=277, gap=16, **gm(16))
-              for i, n in products],
-            direction="row", gap=36, mobile_dir="row", classes="shcp-scroll-x shcp-products", **gm(24)),
+        widget("shcp-list-products", items=[{"_id": uid(), "name": n, "image": img(i)} for i, n in products]),
         con(heading(t["home_products_title"], 48, WHITE), text(t["home_products_body"], 20, WHITE),
             button(t["home_products_btn"], url(lang, "products")),
             width=880, gap=40, pad=(40,), bg=solid(NAVY), border_border="solid", border_width=box(2),
@@ -429,7 +419,7 @@ def products_page(lang):
     def block(key, items, link, color, anchor, align="left"):
         return con(con(heading(t[f"{key}_title"], 48, WHITE, align=align),
                        text(t[f"{key}_body"], 20, WHITE, align),
-                       chips(items, WHITE, "shcp-chips--end" if align == "right" else ""),
+                       chips(items, "shcp-chips-end" if align == "right" else ""),
                        button(t[f"{key}_btn"], link, "white-navy", full=True),
                        boxed=True, gap=40, pad=(120, 16), **pm(80, 24), **gm(24)),
                    full=True, bg=solid(color), _element_id=anchor)
@@ -475,7 +465,7 @@ def about_page(lang):
             image("about-vision", width=665, _css_classes="shcp-flush shcp-vision-img"), width=740, gap=16,
             justify="space-between", classes="shcp-vision-col"),
         con(heading(t["mission_title"], 48),
-            *[con(heading(a, 21, tag_="h3", weight="600"), text(b, 18), gap=16, **gm(8)) for a, b in t["mission"]],
+            widget("shcp-list-mission", items=[{"_id": uid(), "title": a, "text": b} for a, b in t["mission"]]),
             width=560, gap=24, pad=(120, 0, 120, 0), padding_tablet=box(40, 0, 80, 0), **pm(0), **gm(24)),
         direction="row", full=True, justify="space-between", gap=28, pad=(0, 112, 0, 0), padding_tablet=box(0, 40), bg=solid(WHITE),
         _element_id="vision", **pm(80, 24, 0, 24), **gm(80))
@@ -488,19 +478,13 @@ def about_page(lang):
         **pm(120, 24))
     strengths = con(
         con(section_title(t["strengths_title"]), text(t["strengths_body"], 20, align="center"), width=864, gap=40, **gm(24)),
-        con(*[con(con(heading(a, 21, tag_="h3", weight="600"), text(b, 18), gap=16, **gm(16)),
-                  image(i, 8, width=100, height=240, m_height=200, cover=True),
-                  width=274, gap=16, pad=(16,), bg=gradient(WHITE, "rgba(255,255,255,0.5)"), border_radius=box(8),
-                  classes="shcp-strength", **gm(24))
-              for (a, b), i in zip(t["strengths"], ["strength-integrated", "strength-manufacturing",
-                                                    "strength-partnerships", "strength-support"])],
-            direction="row", gap=40, justify="center", mobile_dir="row", classes="shcp-scroll-x", **gm(16)),
+        widget("shcp-list-strengths", items=[{"_id": uid(), "title": a, "text": b, "image": img(i)} for (a, b), i in zip(
+            t["strengths"], ["strength-integrated", "strength-manufacturing", "strength-partnerships", "strength-support"])]),
         full=True, gap=80, align="center", pad=(120, 112), bg=gradient(GREEN_FADE, WHITE, 180, 88, 100),
         **pm(80, 24), **gm(40))
     policy = con(
         con(heading(t["policy_title"], 48, WHITE), text(t["policy_body"], 20, WHITE), width=618, gap=40, **gm(24)),
-        con(*[con(heading(p, 21, tag_="p", weight="600"), pad=(16,), bg=gradient(WHITE, "rgba(255,255,255,0.5)"),
-                  border_radius=box(8)) for p in t["policy"]], gap=40, width=598, **gm(24)),
+        con(widget("shcp-list-policy", items=[{"_id": uid(), "text": p} for p in t["policy"]]), width=598),
         direction="row", full=True, pad=(120, 112), bg=solid(GREEN), justify="space-between", gap=40,
         **pm(80, 24), **gm(40))
     niser = con(
@@ -514,22 +498,14 @@ def about_page(lang):
         heading(t["milestone_title"], 48, WHITE),
         list_widget("shcp-milestones", "year", t["milestones"]),
         full=True, gap=40, pad=(120, 0, 120, 112), bg=solid(NAVY), **pm(80, 24), **gm(40))
-    plant_rows = []
-    for name, d in t["plants"]:
-        plant_rows.append(con(con(text(f"<p>{name}</p>", 20, WHITE, m="m-sub"), pad=(10, 24), bg=solid(NAVY),
-                                  border_radius=box(8), **pm(6, 16)),
-                              text(d, 18, _padding=box(0, 24), _padding_mobile=box(0, 0, 0, 12)), gap=16, **gm(12)))
     plants = con(
         con(heading(t["plants_title"], 48), image("about-plants", 8, width=100, height=439, m_height=240, cover=True,
                                                    image_border_radius_mobile=box(0)), width=656, gap=40, **gm(24)),
-        con(con(*plant_rows, gap=16, **gm(24)), text(t["plants_note"], 20), width=480, gap=40, **gm(40)),
+        con(widget("shcp-list-plants", items=[{"_id": uid(), "name": n, "text": d} for n, d in t["plants"]]), text(t["plants_note"], 20), width=480, gap=40, **gm(40)),
         direction="row", boxed=True, justify="space-between", gap=40, pad=(120, 16, 0, 16), **pm(80, 24), **gm(40))
     certs = con(
         section_title(t["certs_title"]),
-        con(*[con(heading(c, 21, tag_="p", weight="600", align="center"), width=280, pad=(24,),
-                  bg=gradient(WHITE, "rgba(83,125,196,0.25)"), border_radius=box(8), width_tablet=px(30, "%"), width_mobile=px(100, "%"), **pm(12))
-              for c in t["certs"]],
-            direction="row", gap=40, justify="center", mobile_dir="column", flex_direction_tablet="row", **gm(24)),
+        widget("shcp-list-certs", items=[{"_id": uid(), "name": c} for c in t["certs"]]),
         boxed=True, gap=64, pad=(120, 16), **pm(40, 24, 80, 24), **gm(40))
     return [
         hero(lang, "hero-about-bg", "hero-about-person", t["about_title"], t["about_body"], t["learn_more"], "#stats", m_height=824),

@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.24
+Version: 2.1.25
 Text Domain: shcp
 */
 
@@ -157,7 +157,6 @@ html { scroll-padding-top: 104px; }
 .shcp-flush img { display: block; width: 100%; }
 .shcp-fill, .shcp-fill .elementor-widget-container { height: 100%; }
 .shcp-fill img { height: 100% !important; width: 100%; object-fit: cover; }
-.shcp-bordered img { border: 1px solid #fff; }
 /* CTA band: photo pinned to the bottom-right corner at any width */
 @media (min-width: 1025px) {
 	/* Figma: 743x530 photo whose right 142px run past the band's edge; scaled with the screen below 1440 */
@@ -168,16 +167,11 @@ html { scroll-padding-top: 104px; }
 .shcp-cta-img img { display: block; width: 100%; }
 
 /* ---------- Stats ---------- */
-.shcp-stat img { width: 48px; height: 48px; }
 /* Figure stays on one line ("80K MT") and shrinks with the card instead of wrapping */
-.e-con.shcp-stat { container-type: inline-size; }
-.shcp-stat .elementor-heading-title { white-space: nowrap; }
-@media (min-width: 768px) { .shcp-stat .elementor-heading-title { font-size: clamp(32px, 26cqw, 56px) !important; } }
 
 /* ---------- Products: chips ---------- */
 .shcp-chips { display: flex; flex-wrap: wrap; gap: 24px; }
 .shcp-chips span { border: 1px solid currentColor; border-radius: 8px; padding: 12px 16px; font: 500 18px/26px Poppins, sans-serif; letter-spacing: .5px; }
-.shcp-chips--end { justify-content: flex-end; }
 
 /* ---------- Applications ---------- */
 .shcp-group-bar { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #fff; border-radius: 8px; color: var(--shcp-navy); font: 500 20px/30px Poppins, sans-serif; }
@@ -286,7 +280,6 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-hero-wrap > .e-con-inner > .shcp-glass { margin-top: 60px; }
 	.shcp-hero .shcp-glass .elementor-heading-title { font-size: clamp(32px, 4.4vw, 48px) !important; line-height: 1.17 !important; }
 	.shcp-hero .shcp-glass .elementor-widget-text-editor { font-size: 18px !important; line-height: 28px !important; }
-	.e-con.shcp-stat { width: calc(25% - 30px) !important; }
 	/* Swipe rows (tablet + mobile): strengths 240, office photos 284 */
 	.shcp-scroll-x { gap: 24px !important; }
 	.shcp-scroll-x, .shcp-scroll-x > .e-con-inner { flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto !important; max-width: 100%; scroll-snap-type: x mandatory; justify-content: flex-start !important; scrollbar-width: none; }
@@ -301,14 +294,6 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 }
 @media (max-width: 767px) { .shcp-scroll-x { --sx: 24px; } }
 /* Home products slider, 24px apart: tablet keeps the desktop 277x200 photos, mobile 240x160 (Figma) */
-@media (max-width: 1024px) {
-	.e-con.shcp-products { gap: 24px !important; }
-	.shcp-products.shcp-scroll-x > .elementor-element { flex-basis: 277px !important; width: 277px !important; }
-}
-@media (max-width: 767px) {
-	.shcp-products.shcp-scroll-x > .elementor-element { flex-basis: 240px !important; width: 240px !important; }
-	.shcp-products img { height: auto !important; aspect-ratio: 3 / 2; }
-}
 
 /* Burger menu from tablet down */
 @media (max-width: 1024px) {
@@ -355,7 +340,6 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 @media (max-width: 767px) {
 	/* Type roles (Figma mobile text styles), set on widgets by build.py */
 	.m-title .elementor-heading-title, .m-title.elementor-widget-text-editor { font-size: 28px !important; line-height: 36px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
-	.m-stat .elementor-heading-title { font-size: clamp(24px, 25cqw, 32px) !important; line-height: 40px !important; font-weight: 700 !important; letter-spacing: .5px !important; }
 	.m-sub .elementor-heading-title, .m-sub.elementor-widget-text-editor { font-size: 18px !important; line-height: 26px !important; font-weight: 500 !important; letter-spacing: .5px !important; }
 	.m-body.elementor-widget-text-editor { font-size: 14px !important; line-height: 20px !important; font-weight: 500 !important; letter-spacing: .5px !important; }
 	.m-body-r.elementor-widget-text-editor { font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; letter-spacing: 0 !important; }
@@ -394,8 +378,6 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-detail-hero .shcp-glass { width: 100% !important; max-width: 100%; margin: 0; background: linear-gradient(116.8deg, #fff 49%, rgba(255, 255, 255, .5) 116%); }
 
 	/* Highlights: 160 cards, icon 48 */
-	.shcp-stat { justify-content: flex-start; }
-	.shcp-stat img { width: 48px; height: 48px; }
 	.shcp-hide-mobile { display: none !important; }
 	.shcp-cta .shcp-cta-right { position: static; width: 100%; }
 	.shcp-cta-img { width: 100% !important; height: 300px; overflow: hidden; }
@@ -486,28 +468,12 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-footer-logos .elementor-widget-image:nth-child(3) img { width: 110px !important; }
 }
 
-@media (min-width: 1025px) { .e-con.shcp-stat { padding-left: 28px !important; padding-right: 28px !important; } }
 
 /* Application cards: the title slot grows to the longest title in the row, so images line up in every column count. */
 .shcp-app-card .elementor-widget-heading { width: 100%; }
 .shcp-app-card .elementor-widget-heading { flex-grow: 1; }
 .shcp-app-card .elementor-heading-title { min-height: 2lh; } /* title slot always two lines */
 
-/* About strengths: two-line title slot + text grows, so the four photos line up and cards share one height. */
-.e-con.shcp-strength { align-self: stretch; }
-.shcp-strength > .e-con:first-child { flex-grow: 1; }
-.shcp-strength h3.elementor-heading-title { min-height: 64px; }
-.shcp-strength img { height: auto !important; aspect-ratio: 1 / 1; } /* 1:1 photos at every width */
-@media (max-width: 767px) { .shcp-strength h3.elementor-heading-title { min-height: 52px; } }
-
-/* Stats: tablet 2 columns, mobile 2 columns on 24px side margin. */
-@media (max-width: 1024px) {
-	.shcp-stats-row, .shcp-stats-row > .e-con-inner { flex-wrap: wrap !important; flex-direction: row !important; justify-content: center; }
-	.e-con.shcp-stat { width: calc(50% - 20px) !important; }
-}
-@media (max-width: 767px) {
-	.e-con.shcp-stat { width: calc(50% - 8px) !important; }
-}
 
 /* About motto: shown on all sizes; 28/36 on mobile. */
 @media (max-width: 1024px) { .elementor-element.shcp-motto .elementor-heading-title { font-size: 40px; line-height: 48px; } }
@@ -524,4 +490,73 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	#about > .elementor-widget-image.shcp-flush img { width: 100%; height: auto; }
 	#about { gap: 0 !important; }
 	#about > .e-con:not(.elementor-widget) { padding-bottom: 40px !important; }
+}
+
+/* ---------- "Add Item" lists (list-widgets.php) ---------- */
+.elementor-widget[class*="elementor-widget-shcp-"] { width: 100%; }
+[class*="shcp-list-"] :is(h3, p) { margin: 0; }
+[class*="shcp-list-"] h3 { color: var(--shcp-navy); font: 600 21px/32px Poppins, sans-serif; letter-spacing: .15px; }
+[class*="shcp-list-"] p { font: 500 18px/26px Poppins, sans-serif; letter-spacing: .5px; }
+
+.elementor-widget-shcp-list-tags .shcp-chips { color: #fff; }
+.shcp-chips-end .shcp-chips { justify-content: flex-end; }
+
+.shcp-list-stats { display: flex; justify-content: center; gap: 40px; max-width: 1216px; margin: 0 auto; }
+.shcp-stat { container-type: inline-size; display: flex; flex: 0 1 280px; flex-direction: column; align-items: center; gap: 16px; min-width: 0; padding: 32px 28px; border: 2px solid #fff; border-radius: 8px; background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .25)); color: #fff; text-align: center; }
+.elementor .shcp-stat img { width: 48px; height: 48px; }
+.shcp-stat > div { width: 100%; }
+.shcp-list-stats .shcp-stat__n { font: 700 56px/64px Poppins, sans-serif; white-space: nowrap; }
+.shcp-list-stats .shcp-stat__l { font-size: 20px; line-height: 30px; }
+@media (min-width: 768px) { .shcp-list-stats .shcp-stat__n { font-size: clamp(32px, 26cqw, 56px); } }
+
+.shcp-list-products { display: flex; gap: 36px; }
+.shcp-list-products > div { display: flex; flex: 0 1 277px; flex-direction: column; gap: 16px; min-width: 0; }
+.elementor .shcp-list-products img { display: block; width: 100%; height: 200px; object-fit: cover; border-radius: 8px; }
+
+.shcp-list-strengths { display: flex; justify-content: center; gap: 40px; }
+.shcp-list-strengths > div { display: flex; flex: 0 1 274px; flex-direction: column; gap: 16px; min-width: 0; padding: 16px; border-radius: 8px; background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .5)); }
+.shcp-list-strengths > div > div { display: flex; flex: 1 0 auto; flex-direction: column; gap: 16px; }
+.shcp-list-strengths h3 { min-height: 64px; } /* two-line title slot, so text and photos line up */
+.elementor .shcp-list-strengths img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; }
+
+.shcp-list-mission { display: flex; flex-direction: column; gap: 24px; color: var(--shcp-navy); }
+.shcp-list-mission > div { display: flex; flex-direction: column; gap: 16px; }
+
+.shcp-list-policy { display: flex; flex-direction: column; gap: 40px; }
+.shcp-list-policy p { padding: 16px; border-radius: 8px; background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .5)); color: var(--shcp-navy); font: 600 21px/32px Poppins, sans-serif; letter-spacing: .15px; }
+
+.shcp-list-plants { display: flex; flex-direction: column; gap: 16px; color: var(--shcp-navy); }
+.shcp-list-plants > div { display: flex; flex-direction: column; gap: 16px; }
+.shcp-list-plants p { padding: 0 24px; }
+.shcp-list-plants .shcp-pill { padding: 10px 24px; border-radius: 8px; background: var(--shcp-navy); color: #fff; font-size: 20px; line-height: 30px; }
+
+.shcp-list-certs { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; }
+.shcp-list-certs p { width: 280px; padding: 24px; border-radius: 8px; background: linear-gradient(180deg, #fff, rgba(83, 125, 196, .25)); color: var(--shcp-navy); font: 600 21px/32px Poppins, sans-serif; letter-spacing: .15px; text-align: center; }
+
+@media (max-width: 1024px) {
+	.shcp-list-stats { flex-wrap: wrap; }
+	.shcp-stat { flex: 0 0 calc(50% - 20px); padding: 32px; }
+	.shcp-list-products.shcp-scroll-x { gap: 24px !important; }
+	.shcp-list-products > div { flex: 0 0 277px; scroll-snap-align: start; }
+	.shcp-list-strengths > div { flex: 0 0 240px; scroll-snap-align: start; }
+	.shcp-list-certs p { width: 30%; }
+}
+@media (max-width: 767px) {
+	[class*="shcp-list-"] h3, .shcp-list-policy p { font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: .5px; }
+	.shcp-list-mission p, .shcp-list-strengths p, .shcp-list-plants p, .shcp-list-stats .shcp-stat__l { font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; }
+	.shcp-list-stats { gap: 16px; }
+	.shcp-stat { flex-basis: calc(50% - 8px); padding: 16px 8px; }
+	.shcp-list-stats .shcp-stat__n { font-size: clamp(24px, 25cqw, 32px); line-height: 40px; }
+	.shcp-list-products > div { flex-basis: 240px; }
+	.elementor .shcp-list-products img { height: auto; aspect-ratio: 3 / 2; }
+	.shcp-list-strengths > div { gap: 24px; }
+	.shcp-list-strengths h3 { min-height: 52px; }
+	.shcp-list-mission > div { gap: 8px; }
+	.shcp-list-policy { gap: 24px; }
+	.shcp-list-plants { gap: 24px; }
+	.shcp-list-plants > div { gap: 12px; }
+	.shcp-list-plants p { padding: 0 0 0 12px; }
+	.shcp-list-plants .shcp-pill { padding: 6px 16px; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: .5px; }
+	.shcp-list-certs { gap: 24px; }
+	.shcp-list-certs p { width: 100%; padding: 12px; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: .5px; }
 }
