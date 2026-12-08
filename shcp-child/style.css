@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.29
+Version: 2.1.31
 Text Domain: shcp
 */
 
@@ -563,7 +563,7 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 .shcp-slide .shcp-slide__text { margin: 0; color: var(--shcp-navy); font: 500 20px/30px Poppins, sans-serif; letter-spacing: .5px; }
 .shcp-slide .shcp-btn svg { width: 1em; height: 1em; fill: currentColor; }
 .elementor .shcp-slide__cutout { position: relative; z-index: 3; flex: none; align-self: flex-end; height: auto; }
-.shcp-slider > .swiper-pagination.swiper-pagination-bullets { position: absolute; z-index: 4; top: auto; bottom: 84px; left: auto; right: max(16px, calc((100% - 1248px) / 2)); display: flex; gap: 24px; width: auto; }
+.elementor-element.elementor-widget-shcp-hero .shcp-slider > .swiper-pagination.swiper-pagination-bullets { position: absolute; z-index: 4; top: auto; bottom: 84px; left: auto; right: max(16px, calc((100% - 1248px) / 2)); display: flex; gap: 24px; width: auto; }
 .shcp-slider .swiper-pagination-bullet { width: 16px; height: 16px; margin: 0 !important; padding: 0; border: 1px solid #fff; border-radius: 50%; background: #fff; opacity: 1; }
 .shcp-slider .swiper-pagination-bullet-active { background: var(--shcp-navy); }
 .elementor-editor-active .shcp-slider .swiper-wrapper { flex-direction: column; gap: 8px; } /* editor: every slide visible */
@@ -619,6 +619,6 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-slide.shcp-slide--panel { padding: 0 0 64px; }
 	.shcp-slide.shcp-slide--panel .shcp-slide__card { max-width: none; padding: 56px 24px 32px; }
 	.shcp-slide.shcp-slide--bottom .shcp-slide__card { flex-direction: column; align-items: flex-start; margin-top: auto; }
-	.shcp-slider > .swiper-pagination.swiper-pagination-bullets { bottom: 24px; right: 24px; gap: 16px; }
+	.elementor-element.elementor-widget-shcp-hero .shcp-slider > .swiper-pagination.swiper-pagination-bullets { bottom: 24px; right: 24px; gap: 16px; }
 	.shcp-slider .swiper-pagination-bullet { width: 12px; height: 12px; }
 }

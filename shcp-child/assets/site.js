@@ -76,17 +76,22 @@ document.addEventListener('click', function (e) {
 	});
 	// Application cards reveal one by one: their section is far taller than the screen.
 	var cards = document.querySelectorAll('.shcp-group .e-loop-item');
-	cards.forEach(function (card, i) {
-		card.dataset.anim = turns[(i + 1) % turns.length];
-		card.style.setProperty('--reveal-delay', (i % 4) * 0.15 + 's');
-	});
+	cards.forEach(function (card) { card.dataset.anim = 'up'; });
 	if (!('IntersectionObserver' in window)) {
 		sections.forEach(function (s) { s.classList.add('is-in'); });
 		cards.forEach(function (c) { c.classList.add('is-in'); });
 	} else {
 		var io = new IntersectionObserver(function (entries) {
 			entries.forEach(function (e) {
-				if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+				if (!e.isIntersecting) return;
+				var el = e.target;
+				// Cards: stagger left to right by their column, the same on every row and screen width.
+				if (el.classList.contains('e-loop-item')) {
+					var column = Math.round((el.getBoundingClientRect().left - el.parentElement.getBoundingClientRect().left) / el.offsetWidth);
+					el.style.setProperty('--reveal-delay', column * 0.12 + 's');
+				}
+				el.classList.add('is-in');
+				io.unobserve(el);
 			});
 		}, { rootMargin: '0px 0px -8% 0px' });
 		sections.forEach(function (s) { io.observe(s); });
