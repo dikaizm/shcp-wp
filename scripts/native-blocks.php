@@ -165,10 +165,35 @@ function shcp_convert( $markup ) {
 	return $rows ? shcp_list( $class, $rows ) : null;
 }
 
+/** The home page's nested carousel -> the theme's Hero slider widget (design 1 = the look it had). */
+function shcp_hero( array $carousel ) {
+	$slides = array();
+	foreach ( $carousel['elements'] as $c ) {
+		$w = array();
+		foreach ( shcp_leaves( $c ) as $leaf ) {
+			$w[ $leaf['widgetType'] ] = $leaf['settings'];
+		}
+		$slides[] = array(
+			'_id'    => shcp_id(),
+			'design' => 'classic',
+			'title'  => shcp_text( $w['heading']['title'] ?? '' ),
+			'text'   => shcp_text( $w['text-editor']['editor'] ?? '' ),
+			'photo'  => $c['settings']['background_image'] ?? array(),
+			'cutout' => $w['image']['image'] ?? array(),
+			'button' => $w['button']['text'] ?? '',
+			'link'   => $w['button']['link'] ?? array( 'url' => '' ),
+		);
+	}
+	return shcp_widget( 'shcp-hero', array( 'slides' => $slides ) );
+}
+
 function shcp_walk( array &$elements, &$done ) {
 	foreach ( $elements as &$el ) {
 		$class = $el['settings']['css_classes'] ?? '';
-		if ( 'container' === $el['elType'] && in_array( $class, array( 'shcp-milestones', 'shcp-offices' ), true ) ) {
+		if ( 'nested-carousel' === ( $el['widgetType'] ?? '' ) && false !== strpos( $el['settings']['_css_classes'] ?? '', 'shcp-hero-carousel' ) ) {
+			$el = shcp_hero( $el );
+			++$done;
+		} elseif ( 'container' === $el['elType'] && in_array( $class, array( 'shcp-milestones', 'shcp-offices' ), true ) ) {
 			$rows = array();
 			foreach ( $el['elements'] as $item ) {
 				$by_type = array_column( $item['elements'], 'settings', 'widgetType' );

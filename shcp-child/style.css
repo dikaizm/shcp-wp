@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.25
+Version: 2.1.26
 Text Domain: shcp
 */
 
@@ -118,19 +118,7 @@ html { scroll-padding-top: 104px; }
 }
 .shcp-hero-front { position: relative; z-index: 2 !important; }
 
-/* Homepage hero carousel ([shcp_hero_slider]) */
-/* Home hero: Elementor nested carousel; each slide is a normal .shcp-hero container. Dots overlay the hero, bottom right. */
-.shcp-hero-carousel-wrap { position: relative; overflow: hidden; }
-.elementor-widget.shcp-hero-carousel, .elementor-widget.shcp-hero-carousel .e-n-carousel { --e-n-carousel-swiper-slides-to-display: 1 !important; }
-.shcp-hero-carousel .swiper-slide > .e-con { width: 100%; }
 /* Slides share the tallest one's height: stretch each hero's row so the cut-out stays on the bottom edge */
-.shcp-hero-carousel .swiper-slide > .e-con, .shcp-hero-carousel .swiper-slide > .e-con > .e-con-inner { height: 100%; }
-.shcp-hero-carousel .shcp-hero > .shcp-hero-wrap, .shcp-hero-carousel .shcp-hero > .e-con-inner > .shcp-hero-wrap { flex: 1 1 auto; }
-.shcp-hero-carousel .shcp-hero-wrap > .e-con-inner { height: 100%; }
-.elementor-widget.shcp-hero-carousel .e-n-carousel { padding-bottom: 0 !important; }
-.elementor-widget.shcp-hero-carousel .swiper-pagination { position: absolute; z-index: 4; top: auto !important; transform: none !important; bottom: 84px !important; left: auto !important; right: max(16px, calc((100% - 1248px) / 2)) !important; width: auto !important; display: flex; gap: 24px; }
-.elementor-widget.shcp-hero-carousel .swiper-pagination-bullet { width: 16px !important; height: 16px !important; margin: 0 !important; border: 1px solid #fff; border-radius: 50%; background: #fff !important; opacity: 1; }
-.elementor-widget.shcp-hero-carousel .swiper-pagination-bullet-active { background: var(--shcp-navy) !important; }
 
 /* Detail hero: navy left, photo on the right 880/1440 */
 .shcp-detail-hero { background-size: 61.11% 100% !important; background-position: right center !important; }
@@ -362,16 +350,10 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-hero-front > .e-con-inner > .shcp-glass { width: 100% !important; } /* contact hero: full width like the other pages */
 	.e-con.shcp-form-card { width: 100% !important; max-width: 100%; } /* contact form: full width, same side margin as the hero card */
 	.shcp-hero-wrap .shcp-hero-person.shcp-attached { flex: none; position: relative; z-index: 3; width: 355px !important; max-width: none; align-self: center; margin: -80px 0 0 !important; }
-	/* all slides share the tallest one's height: the person is pinned to the bottom, overlapping the card only when it must */
 	.shcp-hero .elementor-widget.shcp-hero-person--contact { width: 115vw !important; max-width: none !important; margin: 0 0 0 14px !important; align-self: flex-start !important; }
 	.shcp-hero-person--contact img { height: auto !important; } /* natural ratio, 115% of the screen, shifted right: circle bleeds off the right edge */
 	.shcp-glass--top { z-index: 2; }
 
-	/* Hero carousel: same layout as the other heroes */
-	.shcp-hero-carousel .shcp-hero-wrap, .shcp-hero-carousel .shcp-hero-wrap > .e-con-inner { flex: 1 1 auto; }
-	.shcp-hero-carousel .shcp-hero-wrap > .e-con-inner > .shcp-glass { flex: 1 1 auto; }
-	.elementor-widget.shcp-hero-carousel .swiper-pagination { bottom: 24px !important; right: 24px !important; gap: 16px; }
-	.elementor-widget.shcp-hero-carousel .swiper-pagination-bullet { width: 12px !important; height: 12px !important; }
 
 	/* Detail hero: card on navy, then 280px photo */
 	.shcp-detail-hero { background-size: 100% 280px !important; background-position: center bottom !important; }
@@ -559,4 +541,75 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 	.shcp-list-plants .shcp-pill { padding: 6px 16px; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: .5px; }
 	.shcp-list-certs { gap: 24px; }
 	.shcp-list-certs p { width: 100%; padding: 12px; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: .5px; }
+}
+
+/* ---------- Homepage hero slider (hero-widget.php): 7 designs ---------- */
+.shcp-slider { position: relative; }
+.shcp-slide { position: relative; display: flex; height: auto; min-height: 720px; padding: 0 40px; background: var(--shcp-navy) center / cover no-repeat; }
+.shcp-slide::before { content: ""; position: absolute; inset: 0; background: rgba(56, 56, 56, .3); }
+.shcp-slide__wrap { position: relative; display: flex; flex: 1; width: 100%; min-width: 0; max-width: 1244px; margin: 0 auto; }
+.shcp-slide__card { display: flex; flex: 0 1 960px; flex-direction: column; align-items: flex-start; align-self: flex-start; gap: 32px; min-width: 0; margin: 100px 0 60px; padding: 40px; }
+.shcp-slide__copy { display: flex; flex-direction: column; gap: 32px; }
+.shcp-slide .shcp-slide__title { margin: 0; color: var(--shcp-navy); font: 700 48px/56px Poppins, sans-serif; letter-spacing: .5px; }
+.shcp-slide .shcp-slide__text { margin: 0; color: var(--shcp-navy); font: 500 20px/30px Poppins, sans-serif; letter-spacing: .5px; }
+.shcp-slide .shcp-btn svg { width: 1em; height: 1em; fill: currentColor; }
+.elementor .shcp-slide__cutout { position: relative; z-index: 3; flex: none; align-self: flex-end; height: auto; }
+.shcp-slider > .swiper-pagination.swiper-pagination-bullets { position: absolute; z-index: 4; top: auto; bottom: 84px; left: auto; right: max(16px, calc((100% - 1248px) / 2)); display: flex; gap: 24px; width: auto; }
+.shcp-slider .swiper-pagination-bullet { width: 16px; height: 16px; margin: 0 !important; padding: 0; border: 1px solid #fff; border-radius: 50%; background: #fff; opacity: 1; }
+.shcp-slider .swiper-pagination-bullet-active { background: var(--shcp-navy); }
+.elementor-editor-active .shcp-slider .swiper-wrapper { flex-direction: column; gap: 8px; } /* editor: every slide visible */
+.elementor-editor-active .shcp-slider > .swiper-pagination { display: none; }
+
+/* 1 + 2: card and people cut-out */
+.shcp-slide--classic .shcp-slide__card { padding-right: min(308px, 21.39vw); }
+.elementor .shcp-slide--classic .shcp-slide__cutout, .elementor .shcp-slide--mirror .shcp-slide__cutout { width: min(658px, 45.69vw); }
+.elementor .shcp-slide--classic .shcp-slide__cutout { margin-left: calc(-1 * min(358px, 24.86vw)); }
+.shcp-slide--mirror .shcp-slide__wrap { flex-direction: row-reverse; }
+.shcp-slide--mirror .shcp-slide__card { padding-left: min(330px, 22.9vw); }
+.elementor .shcp-slide--mirror .shcp-slide__cutout { margin-right: calc(-1 * min(290px, 20vw)); }
+/* 3 + 4 */
+.shcp-slide--card .shcp-slide__card { flex-basis: 680px; align-self: center; margin: 80px 0; }
+.shcp-slide--center .shcp-slide__wrap { justify-content: center; }
+.shcp-slide--center .shcp-slide__card { flex-basis: 880px; align-items: center; align-self: center; margin: 80px 0; text-align: center; }
+/* 5: text straight on the photo, darkened behind the words */
+.shcp-slide--plain::before { background: linear-gradient(90deg, rgba(12, 24, 46, .85) 0%, rgba(12, 24, 46, .6) 55%, rgba(12, 24, 46, .2) 100%); }
+.shcp-slide--plain .shcp-slide__card { flex-basis: 760px; align-self: center; margin: 80px 0; padding: 0; }
+.shcp-slide.shcp-slide--plain .shcp-slide__title, .shcp-slide.shcp-slide--plain .shcp-slide__text,
+.shcp-slide.shcp-slide--panel .shcp-slide__title, .shcp-slide.shcp-slide--panel .shcp-slide__text { color: #fff; }
+/* 6: full-height colour panel */
+.shcp-slide--panel { padding: 0; }
+.shcp-slide--panel .shcp-slide__wrap { max-width: none; }
+.shcp-slide--panel .shcp-slide__card { --edge: max(40px, calc((100vw - 1244px) / 2)); flex-basis: calc(560px + var(--edge)); justify-content: center; align-self: stretch; margin: 0; padding: 80px 56px 80px var(--edge); background: var(--shcp-navy); }
+/* 7: wide card low on the photo, button beside the text */
+.shcp-slide--bottom .shcp-slide__card { flex: 1 1 auto; flex-direction: row; justify-content: space-between; align-items: flex-end; align-self: flex-end; margin: 100px 0 140px; }
+.shcp-slide--bottom .shcp-slide__copy { gap: 16px; max-width: 820px; }
+.shcp-slide--bottom .shcp-btn { flex: none; }
+
+@media (min-width: 768px) and (max-width: 1024px) {
+	.shcp-slide__card { margin-top: 60px; }
+	.shcp-slide .shcp-slide__title { font-size: clamp(32px, 4.4vw, 48px); line-height: 1.17; }
+	.shcp-slide .shcp-slide__text { font-size: 18px; line-height: 28px; }
+	.shcp-slide--panel .shcp-slide__card { flex-basis: 60%; margin: 0; padding: 60px 32px 60px 40px; }
+	.shcp-slide--bottom .shcp-slide__card { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 767px) {
+	.shcp-slide { min-height: 0; padding: 63px 15px 0; }
+	.shcp-slide .shcp-slide__wrap { flex-direction: column; justify-content: flex-start; }
+	.shcp-slide .shcp-slide__card { flex: 0 0 auto; align-self: center; width: 100%; max-width: 360px; gap: 24px; margin: 0; padding: 24px; }
+	.shcp-slide .shcp-slide__card.shcp-glass { background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, .5) 100%); }
+	.shcp-slide__copy, .shcp-slide--bottom .shcp-slide__copy { gap: 24px; }
+	.shcp-slide .shcp-slide__title { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: 0; }
+	.shcp-slide .shcp-slide__text { font-size: 14px; line-height: 20px; }
+	.shcp-slide .shcp-btn { width: auto; padding: 8px 12px; font-size: 16px; line-height: 24px; }
+	.shcp-slide--center .shcp-btn { align-self: center; }
+	/* 1 + 2: card fills the height, cut-out pinned to the bottom over its lower edge */
+	.shcp-slide--classic .shcp-slide__card, .shcp-slide--mirror .shcp-slide__card { flex: 1 0 auto; padding: 24px 24px 80px; }
+	.elementor .shcp-slide__wrap .shcp-slide__cutout { align-self: center; width: 355px; max-width: none; margin: -80px 0 0; }
+	/* 3-7: leave room to see the photo */
+	.shcp-slide:not(.shcp-slide--classic):not(.shcp-slide--mirror) { min-height: 600px; padding-bottom: 64px; }
+	.shcp-slide.shcp-slide--panel { padding: 0 0 64px; }
+	.shcp-slide.shcp-slide--panel .shcp-slide__card { max-width: none; padding: 56px 24px 32px; }
+	.shcp-slide.shcp-slide--bottom .shcp-slide__card { flex-direction: column; align-items: flex-start; margin-top: auto; }
+	.shcp-slider > .swiper-pagination.swiper-pagination-bullets { bottom: 24px; right: 24px; gap: 16px; }
+	.shcp-slider .swiper-pagination-bullet { width: 12px; height: 12px; }
 }

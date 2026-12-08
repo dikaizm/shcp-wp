@@ -116,3 +116,13 @@ document.addEventListener('click', function (e) {
 	window.addEventListener('resize', bleed);
 	window.addEventListener('load', bleed);
 })();
+
+/* Homepage hero slider. In the Elementor editor the slides are listed one under another instead (style.css). */
+(function () {
+	if (document.body.classList.contains('elementor-editor-active') || !window.Swiper) return;
+	document.querySelectorAll('.shcp-slider').forEach(function (el) {
+		var dots = el.querySelector('.swiper-pagination');
+		if (!dots) return; // single slide
+		new window.Swiper(el, { loop: true, speed: 600, autoplay: { delay: 6000, disableOnInteraction: false }, pagination: { el: dots, clickable: true } });
+	});
+})();

@@ -618,6 +618,8 @@ add_filter( 'menu_order', function () {
 
 add_action( 'elementor/widgets/register', function ( $widgets ) {
 	require_once __DIR__ . '/list-widgets.php';
+	require_once __DIR__ . '/hero-widget.php';
+	$widgets->register( new SHCP_Hero_Widget() );
 	foreach ( array( 'Milestones', 'Offices', 'Tags', 'Stats', 'Product_Cards', 'Strengths', 'Mission', 'Policy', 'Plants', 'Certs' ) as $list ) {
 		$class = "SHCP_{$list}_Widget";
 		$widgets->register( new $class() );

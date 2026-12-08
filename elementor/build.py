@@ -273,22 +273,11 @@ def hero(lang, bg_name, person, title, body, cta, cta_link, height=720, card_w=9
 
 
 def hero_carousel(lang, t):
-    # Native Elementor nested carousel: every slide is a normal container, edited visually in the editor
-    # (add/duplicate/delete a slide in the Slides list, then edit its widgets and images).
+    # "Hero slider" widget (shcp-child/hero-widget.php): each slide picks a design; editors fill in photos and text.
     # client: all three slides show the first banner for now
-    slides = [("home_title", "home_body", "learn_more", "#stats", "hero-home-bg", "hero-home-people")] * 3
-    kids = []
-    for i, (a, b, c, link, bg, pp) in enumerate(slides):
-        k = hero(lang, bg, pp, t[a], t[b], t[c], link, tag_="h1" if i == 0 else "h2",
-                 icon="fas fa-chevron-down" if link.startswith("#") else "fas fa-chevron-right")
-        k["settings"]["_title"] = f"Slide {i + 1}"
-        kids.append(k)
-    w = widget("nested-carousel", carousel_name="Homepage hero",
-               carousel_items=[{"slide_title": f"Slide {i + 1}", "_id": uid()[:7]} for i in range(len(slides))],
-               slides_to_show="1", slides_to_show_tablet="1", slides_to_show_mobile="1", slides_to_scroll="1", slides_to_scroll_tablet="1", slides_to_scroll_mobile="1", autoplay="yes", autoplay_speed=6000, infinite="yes",
-               speed=600, equal_height="yes", arrows="no", pagination="bullets", _css_classes="shcp-hero-carousel")
-    w["elements"] = kids
-    return con(w, full=True, classes="shcp-hero-carousel-wrap")
+    slides = [{"_id": uid(), "design": "classic", "title": t["home_title"], "text": t["home_body"], "button": t["learn_more"],
+               "link": {"url": "#stats"}, "photo": img("hero-home-bg"), "cutout": img("hero-home-people")} for _ in range(3)]
+    return con(widget("shcp-hero", slides=slides), full=True, classes="shcp-hero-carousel-wrap")
 
 
 def stats(lang):
