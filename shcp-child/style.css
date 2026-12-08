@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.31
+Version: 2.1.32
 Text Domain: shcp
 */
 
@@ -24,7 +24,7 @@ body { font-family: Poppins, sans-serif; color: var(--shcp-navy); letter-spacing
 .shcp-btn__icon--right { transform: rotate(-45deg); }
 .shcp-btn__icon--down { transform: rotate(45deg); margin-top: -6px; }
 
-/* ---------- Section reveal: content fades in while sliding up / from a side / zooming (direction set in site.js); the section's own background stays put. Moves the section's children, never .e-con-inner: a transform there would become the containing block of absolutely positioned parts (CTA photo) and shift them when it ends ---------- */
+/* ---------- Section reveal: content fades in while sliding up or from a side (direction set in site.js); the section's own background stays put. Moves the section's children, never .e-con-inner: a transform there would become the containing block of absolutely positioned parts (CTA photo) and shift them when it ends ---------- */
 @media (prefers-reduced-motion: no-preference) {
 	.shcp-js :is([data-elementor-type="wp-page"], [data-elementor-type="single-post"]) > .e-con:not(:first-child) > .e-con-inner > *,
 	.shcp-js :is([data-elementor-type="wp-page"], [data-elementor-type="single-post"]) > .e-con:not(:first-child):not(:has(> .e-con-inner)) > * {
@@ -40,7 +40,6 @@ body { font-family: Poppins, sans-serif; color: var(--shcp-navy); letter-spacing
 	.shcp-js .e-loop-item[data-anim]:not(.is-in) { opacity: 0; transform: var(--reveal); }
 	[data-anim="left"] { --reveal: translateX(-80px); }
 	[data-anim="right"] { --reveal: translateX(80px); }
-	[data-anim="zoom"] { --reveal: scale(.92); }
 	[data-anim="up"] { --reveal: translateY(40px); }
 	.shcp-js :is([data-elementor-type="wp-page"], [data-elementor-type="single-post"]) { overflow-x: clip; } /* side slides must not scroll the page sideways */
 	.shcp-js .shcp-cta:not(.is-in) > .e-con-inner > .shcp-cta-right { transform: none !important; } /* photo is pinned to the band's edge: fade only */

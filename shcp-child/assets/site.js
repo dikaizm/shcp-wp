@@ -61,7 +61,7 @@ document.addEventListener('click', function (e) {
 	if (!root.classList.contains('shcp-js')) return;
 	var sections = document.querySelectorAll(':is([data-elementor-type="wp-page"], [data-elementor-type="single-post"]) > .e-con:not(:first-child)');
 	// Direction: side-by-side columns come in from their own side; full-width blocks take turns.
-	var turns = ['up', 'left', 'zoom', 'right'];
+	var turns = ['up', 'left', 'right'];
 	sections.forEach(function (section, i) {
 		var inner = section.querySelector(':scope > .e-con-inner') || section;
 		var width = section.getBoundingClientRect().width;
