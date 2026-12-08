@@ -226,6 +226,12 @@ def html(markup):
     return widget("html", html=markup)
 
 
+def items(classes, rows, gap):
+    """Row of (title, body) blocks in native widgets; fonts and layout come from style.css."""
+    return con(*[con(widget("heading", title=a, header_size="h3"), widget("text-editor", editor=f"<p>{b}</p>"), gap=gap)
+                 for a, b in rows], direction="row", mobile_dir="row", classes=classes)
+
+
 def solid(color):
     return {"background_background": "classic", "background_color": color}
 
@@ -475,7 +481,8 @@ def about_page(lang):
         direction="row", full=True, justify="space-between", gap=28, pad=(0, 112, 0, 0), padding_tablet=box(0, 40), bg=solid(WHITE),
         _element_id="vision", **pm(80, 24, 0, 24), **gm(80))
     motto = con(
-        con(html(f'<p class="shcp-motto">{t["motto_1"]}<span>{t["motto_2"]}</span></p>'),
+        con(con(*[widget("heading", title=v, header_size="p", align="right", _css_classes=c) for v, c in (
+                    (t["motto_1"].replace("<br>", "").strip(), "shcp-motto"), (t["motto_2"], "shcp-motto shcp-motto--accent"))]),
             text(f"<p><strong>{t['motto_bold']}</strong><br>{t['motto_body']}</p>", 20, WHITE, "right", m="m-body"),
             width=864, gap=40, align="flex-end", **gm(16)),
         full=True, min_h=502, align="flex-end", justify="center", pad=(120, 112), padding_tablet=box(80, 40), bg=bg_image("about-motto-bg"),
@@ -506,7 +513,7 @@ def about_page(lang):
         full=True, min_h=920, pad=(122, 112), bg=photo("niser-bg", "rgba(56,56,56,0.5)"), **pm(80, 24))
     milestone = con(
         heading(t["milestone_title"], 48, WHITE),
-        html('<div class="shcp-milestones">' + "".join(f"<div><h3>{y}</h3><p>{d}</p></div>" for y, d in t["milestones"]) + "</div>"),
+        items("shcp-milestones", t["milestones"], 16),
         full=True, gap=40, pad=(120, 0, 120, 112), bg=solid(NAVY), **pm(80, 24), **gm(40))
     plant_rows = []
     for name, d in t["plants"]:
@@ -560,9 +567,7 @@ def contact_page(lang):
         heading(t["offices_title"], 48, WHITE),
         con(*[image(n, 8, width=100, height=280, m_height=200, cover=True) for n in ("hero-home-bg", "niser-bg", "hero-about-bg")],
             direction="row", gap=24, classes="shcp-equal shcp-scroll-x", mobile_dir="row", **gm(24)),
-        html('<div class="shcp-offices">' + "".join(
-            f'<div><h3>{a}</h3><p><img src="{ICONS}icon-location.svg" alt="" width="32" height="32"><span>{b}</span></p></div>'
-            for a, b in t["offices"]) + "</div>"),
+        items("shcp-offices", t["offices"], 8),
         boxed=True, gap=40, pad=(120, 16), **pm(80, 24), **gm(40))
     return [hero_, form, con(offices, full=True, bg=solid(NAVY))]
 

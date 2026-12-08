@@ -108,7 +108,7 @@ document.addEventListener('click', function (e) {
 	function bleed() {
 		row.style.setProperty('--bleed', '0px');
 		row.style.setProperty('--bleed-r', '0px');
-		var r = row.parentElement.getBoundingClientRect();
+		var r = row.getBoundingClientRect(); // bleed is 0 here, so this is the content edge
 		row.style.setProperty('--bleed', r.left + 'px');
 		row.style.setProperty('--bleed-r', Math.max(0, document.documentElement.clientWidth - r.right) + 'px');
 	}
