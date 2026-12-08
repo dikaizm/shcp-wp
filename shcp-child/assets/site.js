@@ -55,31 +55,55 @@ document.addEventListener('click', function (e) {
 	document.body.classList.toggle('shcp-menu-open', header.classList.contains('is-open'));
 });
 
-// Section reveal: add .is-in when a section scrolls into view (styles in style.css).
+// Scroll reveal: tag each block with the direction its layout calls for, add .is-in when it scrolls into view
+// (styles in style.css). Side by side -> each column from its own side; text hugging one side -> from that side;
+// everything else (centred, full width, grids, tables, forms, and all of tablet/mobile) rises.
 (function () {
 	var root = document.documentElement;
 	if (!root.classList.contains('shcp-js')) return;
-	var sections = document.querySelectorAll(':is([data-elementor-type="wp-page"], [data-elementor-type="single-post"]) > .e-con:not(:first-child)');
-	// Direction: side-by-side columns come in from their own side; full-width blocks take turns.
-	var turns = ['up', 'left', 'right'];
-	sections.forEach(function (section, i) {
-		var inner = section.querySelector(':scope > .e-con-inner') || section;
-		var width = section.getBoundingClientRect().width;
-		Array.prototype.forEach.call(inner.children, function (el, k) {
-			var r = el.getBoundingClientRect();
-			var offset = r.left + r.width / 2 - section.getBoundingClientRect().left - width / 2;
-			var side = r.width < width * 0.7 && Math.abs(offset) > width * 0.1;
-			// The milestone row measures its own screen position, so it must not move sideways.
-			el.dataset.anim = el.querySelector('.shcp-milestones') ? 'up' : side ? (offset < 0 ? 'left' : 'right') : turns[(i + k) % turns.length];
-			el.style.setProperty('--reveal-delay', Math.min(k, 3) * 0.15 + 's');
+	var desktop = window.matchMedia('(min-width: 1025px)').matches;
+	var targets = [];
+
+	function kids(el) {
+		return Array.prototype.reduce.call(el.children, function (list, c) {
+			// display:contents has no box to animate: take its children (About vision column on tablet).
+			return list.concat(getComputedStyle(c).display === 'contents' ? kids(c) : c);
+		}, []);
+	}
+	function inner(el) { return el.querySelector(':scope > .e-con-inner') || el; }
+	function isPair(el, items) { return desktop && items.length === 2 && getComputedStyle(el).flexDirection === 'row'; }
+	function sideOf(el) {
+		if (!desktop) return 'up';
+		var prev = el.previousElementSibling, next = el.nextElementSibling;
+		if (el.closest('#alkyd') || el.querySelector('.shcp-motto') || (next && next.classList.contains('shcp-solutions-img'))) return 'right';
+		if (el.closest('#upr, #trading') || (prev && prev.classList.contains('elementor-widget-shcp-list-products'))) return 'left';
+		return 'up';
+	}
+	function tag(el, direction, k) {
+		el.dataset.anim = direction;
+		el.style.setProperty('--reveal-delay', Math.min(k, 3) * 0.15 + 's');
+		targets.push(el);
+	}
+	function add(box, items) {
+		var pair = isPair(box, items);
+		items.forEach(function (el, k) {
+			var column = inner(el), parts = el.classList.contains('e-con') ? kids(column) : [];
+			// A block that is itself two columns (About plants), or the Home product cards + card: animate its parts.
+			if (!pair && (isPair(column, parts) || parts.some(function (p) { return p.classList.contains('elementor-widget-shcp-list-products'); }))) {
+				add(column, parts);
+			} else {
+				tag(el, pair ? (k ? 'right' : 'left') : sideOf(el), k);
+			}
 		});
+	}
+	document.querySelectorAll(':is([data-elementor-type="wp-page"], [data-elementor-type="single-post"]) > .e-con:not(:first-child)').forEach(function (section) {
+		add(inner(section), kids(inner(section)));
 	});
-	// Application cards reveal one by one: their section is far taller than the screen.
-	var cards = document.querySelectorAll('.shcp-group .e-loop-item');
-	cards.forEach(function (card) { card.dataset.anim = 'up'; });
+	// Application cards reveal one by one: their list is far taller than the screen.
+	document.querySelectorAll('.shcp-group .e-loop-item').forEach(function (card) { tag(card, 'up', 0); });
+
 	if (!('IntersectionObserver' in window)) {
-		sections.forEach(function (s) { s.classList.add('is-in'); });
-		cards.forEach(function (c) { c.classList.add('is-in'); });
+		targets.forEach(function (el) { el.classList.add('is-in'); });
 	} else {
 		var io = new IntersectionObserver(function (entries) {
 			entries.forEach(function (e) {
@@ -94,8 +118,7 @@ document.addEventListener('click', function (e) {
 				io.unobserve(el);
 			});
 		}, { rootMargin: '0px 0px -8% 0px' });
-		sections.forEach(function (s) { io.observe(s); });
-		cards.forEach(function (c) { io.observe(c); });
+		targets.forEach(function (el) { io.observe(el); });
 	}
 	root.classList.add('shcp-ready');
 })();

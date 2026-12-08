@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.32
+Version: 2.1.33
 Text Domain: shcp
 */
 
@@ -24,25 +24,15 @@ body { font-family: Poppins, sans-serif; color: var(--shcp-navy); letter-spacing
 .shcp-btn__icon--right { transform: rotate(-45deg); }
 .shcp-btn__icon--down { transform: rotate(45deg); margin-top: -6px; }
 
-/* ---------- Section reveal: content fades in while sliding up or from a side (direction set in site.js); the section's own background stays put. Moves the section's children, never .e-con-inner: a transform there would become the containing block of absolutely positioned parts (CTA photo) and shift them when it ends ---------- */
+/* ---------- Scroll reveal: blocks fade in while rising or sliding from a side; site.js picks which, section backgrounds stay put. Only what site.js tagged is ever hidden. ---------- */
 @media (prefers-reduced-motion: no-preference) {
-	.shcp-js :is([data-elementor-type="wp-page"], [data-elementor-type="single-post"]) > .e-con:not(:first-child) > .e-con-inner > *,
-	.shcp-js :is([data-elementor-type="wp-page"], [data-elementor-type="single-post"]) > .e-con:not(:first-child):not(:has(> .e-con-inner)) > * {
-		transition: opacity 1.2s cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0s), transform 1.2s cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0s);
-	}
-	.shcp-js :is([data-elementor-type="wp-page"], [data-elementor-type="single-post"]) > .e-con:not(:first-child):not(.is-in) > .e-con-inner > *,
-	.shcp-js :is([data-elementor-type="wp-page"], [data-elementor-type="single-post"]) > .e-con:not(:first-child):not(.is-in):not(:has(> .e-con-inner)) > * {
-		opacity: 0;
-		transform: var(--reveal, translateY(40px));
-	}
-	/* cards: only those site.js tagged are hidden, so none can stay invisible */
-	.shcp-js .e-loop-item[data-anim] { transition: opacity 1.2s cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0s), transform 1.2s cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0s); }
-	.shcp-js .e-loop-item[data-anim]:not(.is-in) { opacity: 0; transform: var(--reveal); }
+	.shcp-js [data-anim] { transition: opacity 1.2s cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0s), transform 1.2s cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0s); }
+	.shcp-js [data-anim]:not(.is-in) { opacity: 0; transform: var(--reveal); }
+	[data-anim="up"] { --reveal: translateY(40px); }
 	[data-anim="left"] { --reveal: translateX(-80px); }
 	[data-anim="right"] { --reveal: translateX(80px); }
-	[data-anim="up"] { --reveal: translateY(40px); }
 	.shcp-js :is([data-elementor-type="wp-page"], [data-elementor-type="single-post"]) { overflow-x: clip; } /* side slides must not scroll the page sideways */
-	.shcp-js .shcp-cta:not(.is-in) > .e-con-inner > .shcp-cta-right { transform: none !important; } /* photo is pinned to the band's edge: fade only */
+	.shcp-js .shcp-cta-right[data-anim]:not(.is-in) { transform: none; } /* photo is pinned to the band's edge: fade only */
 }
 
 /* ---------- Header ---------- */
