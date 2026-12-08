@@ -226,10 +226,9 @@ def html(markup):
     return widget("html", html=markup)
 
 
-def items(classes, rows, gap):  # offices; milestones have their own widget (shcp-child/milestones-widget.php)
-    """Row of (title, body) blocks in native widgets; fonts and layout come from style.css."""
-    return con(*[con(widget("heading", title=a, header_size="h3"), widget("text-editor", editor=f"<p>{b}</p>"), gap=gap)
-                 for a, b in rows], direction="row", mobile_dir="row", classes=classes)
+def list_widget(name, key, rows):
+    """Milestones / Offices "Add Item" widgets (shcp-child/list-widgets.php)."""
+    return widget(name, items=[{"_id": uid(), key: a, "text": b.replace("<br>", "\n")} for a, b in rows])
 
 
 def solid(color):
@@ -513,7 +512,7 @@ def about_page(lang):
         full=True, min_h=920, pad=(122, 112), bg=photo("niser-bg", "rgba(56,56,56,0.5)"), **pm(80, 24))
     milestone = con(
         heading(t["milestone_title"], 48, WHITE),
-        widget("shcp-milestones", items=[{"_id": uid(), "year": y, "text": d} for y, d in t["milestones"]]),
+        list_widget("shcp-milestones", "year", t["milestones"]),
         full=True, gap=40, pad=(120, 0, 120, 112), bg=solid(NAVY), **pm(80, 24), **gm(40))
     plant_rows = []
     for name, d in t["plants"]:
@@ -567,7 +566,7 @@ def contact_page(lang):
         heading(t["offices_title"], 48, WHITE),
         con(*[image(n, 8, width=100, height=280, m_height=200, cover=True) for n in ("hero-home-bg", "niser-bg", "hero-about-bg")],
             direction="row", gap=24, classes="shcp-equal shcp-scroll-x", mobile_dir="row", **gm(24)),
-        items("shcp-offices", t["offices"], 8),
+        list_widget("shcp-offices", "name", t["offices"]),
         boxed=True, gap=40, pad=(120, 16), **pm(80, 24), **gm(40))
     return [hero_, form, con(offices, full=True, bg=solid(NAVY))]
 

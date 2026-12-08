@@ -617,6 +617,7 @@ add_filter( 'menu_order', function () {
 } );
 
 add_action( 'elementor/widgets/register', function ( $widgets ) {
-	require_once __DIR__ . '/milestones-widget.php';
+	require_once __DIR__ . '/list-widgets.php';
 	$widgets->register( new SHCP_Milestones_Widget() );
+	$widgets->register( new SHCP_Offices_Widget() );
 } );
