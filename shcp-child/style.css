@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.27
+Version: 2.1.28
 Text Domain: shcp
 */
 
@@ -550,7 +550,8 @@ details.shcp-spec[open] > summary { margin-bottom: 24px; }
 
 /* ---------- Homepage hero slider (hero-widget.php): 7 designs ---------- */
 .shcp-slider { position: relative; }
-.shcp-slide { position: relative; display: flex; height: auto; min-height: 720px; padding: 0 40px; background: var(--shcp-navy) center / cover no-repeat; }
+.shcp-slider .swiper-slide { height: auto; } /* beats Swiper's height:100%, so every slide stretches to the tallest */
+.shcp-slide { position: relative; display: flex; min-height: 720px; padding: 0 40px; background: var(--shcp-navy) center / cover no-repeat; }
 .shcp-slide::before { content: ""; position: absolute; inset: 0; background: rgba(56, 56, 56, .3); }
 .shcp-slide__wrap { position: relative; display: flex; flex: 1; width: 100%; min-width: 0; max-width: 1244px; margin: 0 auto; }
 .shcp-slide__card { display: flex; flex: 0 1 960px; flex-direction: column; align-items: flex-start; align-self: flex-start; gap: 32px; min-width: 0; margin: 100px 0 60px; padding: 40px; }
