@@ -1,7 +1,7 @@
 <?php
 /**
- * One-off: turn the motto, milestone and office HTML widgets into native Elementor widgets, so they can
- * be edited without touching code. Text is read from the widgets in the database (keeps client edits).
+ * One-off: turn the motto, milestone and office HTML widgets into editable widgets (milestones: the theme's
+ * SHCP Milestones widget). Text is read from the widgets in the database (keeps client edits).
  * Safe to run twice. A previous version of each page stays in its revisions.
  *
  * Run: scripts/wp eval-file "$PWD/scripts/native-blocks.php"
@@ -27,6 +27,20 @@ function shcp_box( $class, $children, $gap = 0, $row = false ) {
 
 function shcp_heading( $title, $tag, $extra = array() ) {
 	return shcp_el( 'heading', array( 'title' => $title, 'header_size' => $tag ) + $extra );
+}
+
+/** SHCP Milestones widget from [ year, description HTML ] pairs; the description field is plain text. */
+function shcp_milestones( array $rows ) {
+	$items = array();
+	foreach ( $rows as list( $year, $body ) ) {
+		$body    = preg_replace( '~<br\s*/?>\s*|</p>\s*<p[^>]*>~', "\n", $body );
+		$items[] = array(
+			'_id'  => substr( md5( uniqid( '', true ) ), 0, 7 ),
+			'year' => html_entity_decode( wp_strip_all_tags( $year ), ENT_QUOTES, 'UTF-8' ),
+			'text' => trim( html_entity_decode( wp_strip_all_tags( $body ), ENT_QUOTES, 'UTF-8' ) ),
+		);
+	}
+	return shcp_el( 'shcp-milestones', array( 'items' => $items ) );
 }
 
 function shcp_inner( $node ) {
@@ -74,19 +88,35 @@ function shcp_convert( $markup ) {
 		if ( ! $title || ! $body || 2 !== $x->query( './*', $div )->length ) {
 			return null;
 		}
+		if ( 'shcp-milestones' === $class ) {
+			$items[] = array( shcp_inner( $title ), shcp_inner( $body ) );
+			continue;
+		}
 		// Offices: drop the pin image and its span; the pin is drawn by CSS now.
 		$span    = $x->query( './span', $body )->item( 0 );
 		$items[] = shcp_box( '', array(
 			shcp_heading( shcp_inner( $title ), 'h3' ),
 			shcp_el( 'text-editor', array( 'editor' => '<p>' . shcp_inner( $span ? $span : $body ) . '</p>' ) ),
-		), 'shcp-milestones' === $class ? 16 : 8 );
+		), 8 );
 	}
-	return $items ? shcp_box( $class, $items, 0, true ) : null;
+	if ( ! $items ) {
+		return null;
+	}
+	return 'shcp-milestones' === $class ? shcp_milestones( $items ) : shcp_box( $class, $items, 0, true );
 }
 
 function shcp_walk( array &$elements, &$done ) {
 	foreach ( $elements as &$el ) {
-		if ( 'html' === ( $el['widgetType'] ?? '' ) && preg_match( '~class="shcp-(motto|milestones|offices)"~', $el['settings']['html'] ?? '' ) ) {
+		// The earlier version of this script made one container per year.
+		if ( 'container' === $el['elType'] && 'shcp-milestones' === ( $el['settings']['css_classes'] ?? '' ) ) {
+			$rows = array();
+			foreach ( $el['elements'] as $item ) {
+				$by_type = array_column( $item['elements'], 'settings', 'widgetType' );
+				$rows[]  = array( $by_type['heading']['title'] ?? '', $by_type['text-editor']['editor'] ?? '' );
+			}
+			$el = shcp_milestones( $rows );
+			++$done;
+		} elseif ( 'html' === ( $el['widgetType'] ?? '' ) && preg_match( '~class="shcp-(motto|milestones|offices)"~', $el['settings']['html'] ?? '' ) ) {
 			$new = shcp_convert( $el['settings']['html'] );
 			if ( $new ) {
 				$el = $new;

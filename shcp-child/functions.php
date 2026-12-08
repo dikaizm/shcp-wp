@@ -615,3 +615,8 @@ add_filter( 'menu_order', function () {
 		'edit.php', 'edit-comments.php', 'edit.php?post_type=elementor_library', 'elementor', 'hello-elementor',
 	);
 } );
+
+add_action( 'elementor/widgets/register', function ( $widgets ) {
+	require_once __DIR__ . '/milestones-widget.php';
+	$widgets->register( new SHCP_Milestones_Widget() );
+} );

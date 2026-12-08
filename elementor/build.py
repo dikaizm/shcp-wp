@@ -226,7 +226,7 @@ def html(markup):
     return widget("html", html=markup)
 
 
-def items(classes, rows, gap):
+def items(classes, rows, gap):  # offices; milestones have their own widget (shcp-child/milestones-widget.php)
     """Row of (title, body) blocks in native widgets; fonts and layout come from style.css."""
     return con(*[con(widget("heading", title=a, header_size="h3"), widget("text-editor", editor=f"<p>{b}</p>"), gap=gap)
                  for a, b in rows], direction="row", mobile_dir="row", classes=classes)
@@ -513,7 +513,7 @@ def about_page(lang):
         full=True, min_h=920, pad=(122, 112), bg=photo("niser-bg", "rgba(56,56,56,0.5)"), **pm(80, 24))
     milestone = con(
         heading(t["milestone_title"], 48, WHITE),
-        items("shcp-milestones", t["milestones"], 16),
+        widget("shcp-milestones", items=[{"_id": uid(), "year": y, "text": d} for y, d in t["milestones"]]),
         full=True, gap=40, pad=(120, 0, 120, 112), bg=solid(NAVY), **pm(80, 24), **gm(40))
     plant_rows = []
     for name, d in t["plants"]:
