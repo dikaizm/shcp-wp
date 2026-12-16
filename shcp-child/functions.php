@@ -448,7 +448,8 @@ add_shortcode( 'shcp_footer', function ( $atts ) {
 	return '<p class="shcp-footer-name">' . esc_html( shcp_footer_field( 'company' ) ) . '</p><p class="shcp-t">' . implode( '<br>', array_filter( $lines ) ) . '</p>';
 } );
 
-// Outgoing mail through Gmail. Account, app password and recipient are edited in wp-admin > Email (administrators only).
+// Outgoing mail. Admins only enter the business email in wp-admin > Email. The mail server login is
+// SHCP_SMTP_USER / SHCP_SMTP_PASS in wp-config.php, never in the database or git.
 add_action( 'acf/init', function () {
 	acf_add_options_page( array(
 		'page_title' => 'Email',
@@ -464,12 +465,10 @@ add_action( 'acf/init', function () {
 add_action( 'acf/include_fields', function () {
 	acf_add_local_field_group( array(
 		'key'      => 'group_shcp_email',
-		'title'    => 'Gmail sending',
+		'title'    => 'Contact form email',
 		'location' => array( array( array( 'param' => 'options_page', 'operator' => '==', 'value' => 'shcp-email' ) ) ),
 		'fields'   => array(
-			array( 'key' => 'field_shcp_smtp_user', 'name' => 'smtp_user', 'label' => 'Gmail address', 'type' => 'email', 'instructions' => 'The account that sends the website emails.' ),
-			array( 'key' => 'field_shcp_smtp_pass', 'name' => 'smtp_pass', 'label' => 'App password', 'type' => 'password', 'instructions' => 'Not the normal Gmail password. Turn on 2-Step Verification, then create one at myaccount.google.com/apppasswords. Leave empty to switch Gmail sending off.' ),
-			array( 'key' => 'field_shcp_smtp_to', 'name' => 'smtp_to', 'label' => 'Send inquiries to', 'type' => 'email', 'instructions' => 'Receives the contact form, both languages.' ),
+			array( 'key' => 'field_shcp_smtp_to', 'name' => 'smtp_to', 'label' => 'Business email', 'type' => 'email', 'instructions' => 'Receives the contact form, both languages.' ),
 		),
 	) );
 } );
@@ -478,22 +477,23 @@ function shcp_email_option( $name ) {
 	return function_exists( 'get_field' ) ? trim( (string) get_field( $name, 'option' ) ) : '';
 }
 
-// Priority 20: wins over the staging mail catcher once an app password is saved.
+function shcp_smtp_ready() {
+	return defined( 'SHCP_SMTP_USER' ) && defined( 'SHCP_SMTP_PASS' ) && SHCP_SMTP_USER && SHCP_SMTP_PASS;
+}
+
+// Priority 20: wins over the staging mail catcher once the login and business email are both set.
 add_action( 'phpmailer_init', function ( $mailer ) {
-	$user = shcp_email_option( 'smtp_user' );
-	$pass = str_replace( ' ', '', shcp_email_option( 'smtp_pass' ) ); // Google shows it in groups of four
-	if ( ! $user || ! $pass ) {
+	if ( ! shcp_smtp_ready() || ! shcp_email_option( 'smtp_to' ) ) {
 		return;
 	}
 	$mailer->isSMTP();
-	$mailer->Host        = 'smtp.gmail.com';
-	$mailer->Port        = 587;
-	$mailer->SMTPSecure  = 'tls';
-	$mailer->SMTPAutoTLS = true;
-	$mailer->SMTPAuth    = true;
-	$mailer->Username    = $user;
-	$mailer->Password    = $pass;
-	$mailer->setFrom( $user, $mailer->FromName, false ); // Gmail only sends as the logged-in account
+	$mailer->Host       = defined( 'SHCP_SMTP_HOST' ) ? SHCP_SMTP_HOST : 'mail.stelarlab.co';
+	$mailer->Port       = 465;
+	$mailer->SMTPSecure = 'ssl';
+	$mailer->SMTPAuth   = true;
+	$mailer->Username   = SHCP_SMTP_USER;
+	$mailer->Password   = SHCP_SMTP_PASS;
+	$mailer->setFrom( SHCP_SMTP_USER, $mailer->FromName, false ); // the server only sends as the logged-in account
 }, 20 );
 
 add_filter( 'wpcf7_mail_components', function ( $components, $form, $mail ) {
@@ -530,9 +530,11 @@ add_action( 'admin_post_shcp_test_mail', function () {
 	add_action( 'wp_mail_failed', function ( $e ) use ( &$error ) {
 		$error = $e->get_error_message();
 	} );
-	if ( ! shcp_email_option( 'smtp_user' ) || ! shcp_email_option( 'smtp_pass' ) || ! $to ) {
-		$result = array( 'warning', 'Fill in all three fields and click Update first.' );
-	} elseif ( wp_mail( $to, 'SHCP website test email', 'Gmail sending works.' ) ) {
+	if ( ! $to ) {
+		$result = array( 'warning', 'Enter the business email and click Update first.' );
+	} elseif ( ! shcp_smtp_ready() ) {
+		$result = array( 'warning', 'The mail server login is not set on this site yet. Ask your web developer.' );
+	} elseif ( wp_mail( $to, 'SHCP website test email', 'Email sending works.' ) ) {
 		$result = array( 'success', "Test email sent to $to." );
 	} else {
 		$result = array( 'error', "Not sent: $error" );

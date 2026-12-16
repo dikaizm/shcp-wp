@@ -46,9 +46,10 @@ TablePress → Import (CSV/Excel) or Edit (add rows/columns). `#colspan#` / `#ro
 
 ## Email (contact form)
 
-wp-admin > Email (administrators): Gmail address, app password, inquiry recipient. Gmail sending starts once the
-app password is saved; until then staging mail stays in Mailpit. The password is stored in the database, so treat
-DB dumps as secrets.
+wp-admin > Email (administrators): enter the business email. That is all the client does.
+Mail goes through our server (`mail.stelarlab.co`, port 465). Once per site, add `SHCP_SMTP_USER` and
+`SHCP_SMTP_PASS` to `wp-config.php` (staging: `/opt/shcp-staging/.env`). Until both the login and the
+business email are set, staging mail stays in Mailpit.
 The same page lists the latest 100 contact form submissions (visitor data, also in DB dumps).
 
 ## Staging (stelar-server-02)

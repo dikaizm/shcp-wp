@@ -49,6 +49,8 @@ services:
         define('DISALLOW_FILE_EDIT', true);
         define('WP_AUTO_UPDATE_CORE', false);
         define('WP_MEMORY_LIMIT', '256M');
+        define('SHCP_SMTP_USER', '${SHCP_SMTP_USER:-}');
+        define('SHCP_SMTP_PASS', '${SHCP_SMTP_PASS:-}');
     volumes:
       - ./html:/var/www/html
       - ./php.ini:/usr/local/etc/php/conf.d/zz-shcp.ini:ro
