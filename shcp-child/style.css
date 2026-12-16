@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.33
+Version: 2.1.35
 Text Domain: shcp
 */
 
@@ -91,6 +91,9 @@ html { scroll-padding-top: 104px; }
 		margin: 0 0 0 calc(-1 * min(calc(var(--ov) * 1px), calc(var(--ov) / 14.4 * 1vw))) !important;
 	}
 }
+/* Footer: Nicekyd letters centred on the SHCP logo (its file has extra room under the text for the "y" tail; SHCP and Nicemino are already centred).
+   ponytail: tuned to this logo file, re-tune if replaced. */
+.shcp-footer-logos .elementor-widget-image:nth-child(2) img { transform: translateY(7%); }
 /* Footer up to the 1366 laptop breakpoint: logos on one line, menu below them, left-aligned with the logos/address */
 @media (max-width: 1366px) {
 	.shcp-foot-top { flex-direction: column !important; align-items: flex-start !important; justify-content: flex-start !important; }
