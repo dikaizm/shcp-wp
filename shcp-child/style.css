@@ -1,7 +1,7 @@
 /*
 Theme Name: SHCP
 Template: hello-elementor
-Version: 2.1.35
+Version: 2.1.37
 Text Domain: shcp
 */
 
@@ -184,6 +184,15 @@ html { scroll-padding-top: 104px; }
 .shcp-milestones h3 { color: #fff; font: 600 21px/32px Poppins, sans-serif; letter-spacing: .15px; margin: 0 0 16px; }
 .shcp-milestones p { margin: 0; font: 500 18px/26px Poppins, sans-serif; letter-spacing: .5px; }
 .elementor-editor-active .shcp-milestones { flex-wrap: wrap; row-gap: 40px; } /* editor only: a newly added item is visible without scrolling */
+@media (prefers-reduced-motion: no-preference) { .shcp-milestones { scroll-behavior: smooth; } }
+.shcp-milestones-nav { display: flex; justify-content: center; gap: 16px; margin-top: 32px; }
+.shcp-milestones-nav[hidden], .elementor-editor-active .shcp-milestones-nav { display: none; }
+.shcp-milestones-nav button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: transparent; cursor: pointer; }
+.shcp-milestones-nav button:hover, .shcp-milestones-nav button:focus { background: rgba(255, 255, 255, .15); }
+.shcp-milestones-nav button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.shcp-milestones-nav button:disabled { opacity: .35; cursor: default; background: transparent; }
+.shcp-milestones-nav button::before { content: ""; width: 20px; height: 20px; background: url(assets/icons/icon-chevron-right.svg) center / contain no-repeat; }
+.shcp-milestones-nav button:first-child::before { transform: rotate(180deg); }
 
 /* ---------- Contact ---------- */
 .e-con.shcp-form-card { border: 2px solid #fff; border-radius: 16px; background: linear-gradient(-59deg, #fff 19.3%, rgba(255, 255, 255, .5) 89%); }

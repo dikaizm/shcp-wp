@@ -162,9 +162,40 @@ document.addEventListener('click', function (e) {
 		row.style.setProperty('--bleed', r.left + 'px');
 		row.style.setProperty('--bleed-r', Math.max(0, document.documentElement.clientWidth - r.right) + 'px');
 	}
-	bleed();
-	window.addEventListener('resize', bleed);
-	window.addEventListener('load', bleed);
+	// Previous / next arrows, one milestone per click; hidden when everything fits.
+	var nav = document.createElement('div');
+	nav.className = 'shcp-milestones-nav';
+	var id = document.documentElement.lang.indexOf('id') === 0;
+	var arrows = [[-1, id ? 'Sebelumnya' : 'Previous'], [1, id ? 'Berikutnya' : 'Next']].map(function (a) {
+		var button = nav.appendChild(document.createElement('button'));
+		button.type = 'button';
+		button.setAttribute('aria-label', a[1]);
+		button.addEventListener('click', function () {
+			var items = row.children;
+			row.scrollBy({ left: a[0] * (items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : row.clientWidth) });
+		});
+		return button;
+	});
+	row.after(nav);
+	function state() {
+		var max = row.scrollWidth - row.clientWidth;
+		nav.hidden = max <= 1;
+		arrows[0].disabled = row.scrollLeft <= 1;
+		arrows[1].disabled = row.scrollLeft >= max - 1;
+	}
+	function update() {
+		bleed();
+		// The nav runs to the screen's right edge but starts at the content edge: trim it so the arrows sit at the screen's centre.
+		nav.style.marginRight = '0px';
+		var r = nav.getBoundingClientRect();
+		nav.style.marginRight = Math.max(0, r.left - (document.documentElement.clientWidth - r.right)) + 'px';
+		state();
+	}
+
+	update();
+	row.addEventListener('scroll', state, { passive: true });
+	window.addEventListener('resize', update);
+	window.addEventListener('load', update);
 })();
 
 /* Homepage hero slider. In the Elementor editor the slides are listed one under another instead (style.css). */
