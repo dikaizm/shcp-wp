@@ -204,6 +204,6 @@ document.addEventListener('click', function (e) {
 	document.querySelectorAll('.shcp-slider').forEach(function (el) {
 		var dots = el.querySelector('.swiper-pagination');
 		if (!dots) return; // single slide
-		new window.Swiper(el, { loop: true, speed: 600, autoplay: { delay: 6000, disableOnInteraction: false }, pagination: { el: dots, clickable: true } });
+		new window.Swiper(el, { loop: true, speed: 600, autoplay: { delay: 10000, disableOnInteraction: false }, pagination: { el: dots, clickable: true } });
 	});
 })();
