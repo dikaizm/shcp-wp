@@ -13,3 +13,4 @@ elementor/media.json
 *.zip
 __pycache__/
 *.pyc
+/backups/

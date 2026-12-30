@@ -54,7 +54,7 @@ The same page lists the latest 100 contact form submissions (visitor data, also 
 
 ## Staging (stelar-server-02)
 
-Client preview: https://shcp-staging.stelarlab.co (Caddy basic-auth + noindex).
+Client preview: https://shcp-staging.stelarlab.co (public and indexable since 2026-12-22; SEO by The SEO Framework plugin).
 Docker stack in `deploy/staging/`: MariaDB + WordPress (PHP-FPM) + Mailpit, hard RAM cap ~512 MB.
 The theme (`shcp-child/`) and the mail catcher are bind-mounted from the git checkout in
 `/opt/shcp-staging/repo`; update with `/opt/shcp-staging/repo/deploy/staging/update.sh`.
