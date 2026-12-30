@@ -562,6 +562,7 @@ def forms():
                      f'</div>\n<fieldset class="shcp-form-inquiry"><legend>{t["f_inquiry"]}</legend>'
                      f'[radio inquiry use_label_element default:1 {opts}]</fieldset>\n'
                      f'<label>{t["f_message"]} [textarea* your-message placeholder "{t["f_message_ph"]}"]</label>\n'
+                     f'[turnstile]\n'
                      f'<p class="shcp-form-submit">[submit "{t["f_submit"]}"]</p>'),
         }
     return out
