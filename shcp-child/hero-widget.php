@@ -50,6 +50,11 @@ class SHCP_Hero_Widget extends \Elementor\Widget_Base {
 		$this->start_controls_section( 'content', array( 'label' => 'Slides' ) );
 		$this->add_control( 'slides', array( 'type' => $m::REPEATER, 'fields' => $slide->get_controls(), 'title_field' => '{{{ title }}}' ) );
 		$this->end_controls_section();
+
+		$this->start_controls_section( 'auto', array( 'label' => 'Auto slide' ) );
+		$this->add_control( 'autoplay', array( 'label' => 'Auto slide', 'type' => $m::SWITCHER, 'label_on' => 'On', 'label_off' => 'Off', 'return_value' => 'yes', 'default' => 'yes' ) );
+		$this->add_control( 'seconds', array( 'label' => 'Seconds per slide', 'type' => $m::NUMBER, 'min' => 2, 'max' => 60, 'default' => 10, 'condition' => array( 'autoplay' => 'yes' ) ) );
+		$this->end_controls_section();
 	}
 
 	private function image_url( $media ) {
@@ -59,7 +64,8 @@ class SHCP_Hero_Widget extends \Elementor\Widget_Base {
 
 	protected function render() {
 		$slides = (array) $this->get_settings_for_display( 'slides' );
-		echo '<div class="shcp-slider swiper"><div class="swiper-wrapper">';
+		$delay = 'yes' === $this->get_settings_for_display( 'autoplay' ) ? max( 2, (int) $this->get_settings_for_display( 'seconds' ) ) * 1000 : 0;
+		echo '<div class="shcp-slider swiper" data-autoplay="' . (int) $delay . '"><div class="swiper-wrapper">';
 		foreach ( array_values( $slides ) as $i => $s ) {
 			$design = isset( self::DESIGNS[ $s['design'] ?? '' ] ) ? $s['design'] : 'classic';
 			$photo  = $this->image_url( $s['photo'] ?? array() );

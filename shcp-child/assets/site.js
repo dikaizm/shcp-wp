@@ -203,7 +203,8 @@ document.addEventListener('click', function (e) {
 	if (document.body.classList.contains('elementor-editor-active') || !window.Swiper) return;
 	document.querySelectorAll('.shcp-slider').forEach(function (el) {
 		var dots = el.querySelector('.swiper-pagination');
+		var delay = parseInt(el.getAttribute('data-autoplay'), 10) || 0; // set in the Elementor widget
 		if (!dots) return; // single slide
-		new window.Swiper(el, { loop: true, speed: 600, autoplay: { delay: 10000, disableOnInteraction: false }, pagination: { el: dots, clickable: true } });
+		new window.Swiper(el, { loop: true, speed: 600, autoplay: delay ? { delay: delay, disableOnInteraction: false } : false, pagination: { el: dots, clickable: true } });
 	});
 })();
