@@ -627,3 +627,12 @@ add_action( 'elementor/widgets/register', function ( $widgets ) {
 		$widgets->register( new $class() );
 	}
 } );
+
+// Share image: The SEO Framework would pick the first image in the page content (a hero cut-out) before the
+// fallback image set in SEO > Settings > Social. Skip that step so pages without their own image use the fallback.
+add_filter( 'the_seo_framework_image_generation_params', function ( $params, $args, $context ) {
+	if ( 'social' === $context ) {
+		unset( $params['cbs']['content'] );
+	}
+	return $params;
+}, 10, 3 );
